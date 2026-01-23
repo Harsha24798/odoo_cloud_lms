@@ -23,8 +23,8 @@
         This module provides a complete solution for online education platforms,
         corporate training, and educational institutions.
     """,
-    'author': 'Harsha',
-    'website': 'https://github.com/Harsha24798/harsh',
+    'author': 'Harsha Madushan',
+    'website': 'https://github.com/Harsha24798/odoo_cloud_lms',
     'license': 'LGPL-3',
     'depends': [
         'base',           # Core Odoo framework (always required)

@@ -36,6 +36,7 @@ A comprehensive Learning Management System built on Odoo 17.
 ## Development
 
 This module is being developed in phases:
+
 - ✅ Phase 1: Foundation Setup
 - 🔄 Phase 2: Basic Models (Course, Category, Tag)
 - ⏳ Phase 3-12: Coming soon...
