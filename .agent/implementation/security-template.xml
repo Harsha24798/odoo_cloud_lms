@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        
+        <!-- ========== SECURITY CATEGORY ========== -->
+        <record id="module_category_name" model="ir.module.category">
+            <field name="name">Module Name</field>
+            <field name="description">Manage module permissions</field>
+            <field name="sequence">50</field>
+        </record>
+        
+        <!-- ========== SECURITY GROUPS ========== -->
+        
+        <!-- User Group -->
+        <record id="group_module_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="module_category_name"/>
+            <field name="comment">Basic user access</field>
+        </record>
+        
+        <!-- Manager Group -->
+        <record id="group_module_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_name"/>
+            <field name="implied_ids" eval="[(4, ref('group_module_user'))]"/>
+            <field name="comment">Manager access with additional permissions</field>
+        </record>
+        
+        <!-- Admin Group -->
+        <record id="group_module_admin" model="res.groups">
+            <field name="name">Administrator</field>
+            <field name="category_id" ref="module_category_name"/>
+            <field name="implied_ids" eval="[(4, ref('group_module_manager')), (4, ref('base.group_system'))]"/>
+            <field name="comment">Full access to all features</field>
+        </record>
+        
+        <!-- ========== RECORD RULES ========== -->
+        
+        <!-- User: Own records only -->
+        <record id="model_name_user_rule" model="ir.rule">
+            <field name="name">User: Own Records Only</field>
+            <field name="model_id" ref="model_model_name"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_module_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        
+        <!-- Manager: All records -->
+        <record id="model_name_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Records</field>
+            <field name="model_id" ref="model_model_name"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_module_manager'))]"/>
+        </record>
+        
+        <!-- Public records rule -->
+        <record id="model_name_public_rule" model="ir.rule">
+            <field name="name">Public Records</field>
+            <field name="model_id" ref="model_model_name"/>
+            <field name="domain_force">[
+                '|',
+                    ('is_published', '=', True),
+                    ('create_uid', '=', user.id)
+            ]</field>
+            <field name="groups" eval="[(4, ref('group_module_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        
+        <!-- Multi-company rule (if needed) -->
+        <record id="model_name_company_rule" model="ir.rule">
+            <field name="name">Multi-company Rule</field>
+            <field name="model_id" ref="model_model_name"/>
+            <field name="domain_force">[
+                '|',
+                    ('company_id', '=', False),
+                    ('company_id', 'in', company_ids)
+            ]</field>
+            <field name="global" eval="True"/>
+        </record>
+        
+    </data>
+</odoo>
