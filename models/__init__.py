@@ -2,6 +2,7 @@
 # Part of EduFlow LMS. See LICENSE file for full copyright and licensing details.
 
 # We'll import model files here as we create them
+from . import course_category
 # from . import course
 # from . import enrollment
 # from . import lesson
