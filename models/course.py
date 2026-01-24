@@ -126,45 +126,47 @@ class LmsCourse(models.Model):
     )
 
     # ========== CONTENT STRUCTURE (Phase 3) ==========
-    chapter_ids = fields.One2many(
-        'lms.chapter',
-        'course_id',
-        string='Chapters',
-        copy=True,  # Copy chapters when duplicating course
-        help='Course chapters/modules'
-    )
-
-    chapter_count = fields.Integer(
-        string='Chapters',
-        compute='_compute_chapter_count',
-        store=True
-    )
-
-    lesson_count = fields.Integer(
-        string='Total Lessons',
-        compute='_compute_lesson_count',
-        store=True
-    )
+    # TODO: Uncomment when lms.chapter model is created in Phase 3
+    # chapter_ids = fields.One2many(
+    #     'lms.chapter',
+    #     'course_id',
+    #     string='Chapters',
+    #     copy=True,  # Copy chapters when duplicating course
+    #     help='Course chapters/modules'
+    # )
+    #
+    # chapter_count = fields.Integer(
+    #     string='Chapters',
+    #     compute='_compute_chapter_count',
+    #     store=True
+    # )
+    #
+    # lesson_count = fields.Integer(
+    #     string='Total Lessons',
+    #     compute='_compute_lesson_count',
+    #     store=True
+    # )
 
     # ========== ENROLLMENT & STUDENTS (Phase 6) ==========
-    enrollment_ids = fields.One2many(
-        'lms.enrollment',
-        'course_id',
-        string='Enrollments'
-    )
-
-    enrollment_count = fields.Integer(
-        string='Enrollments',
-        compute='_compute_enrollment_count',
-        store=True
-    )
-
-    student_count = fields.Integer(
-        string='Active Students',
-        compute='_compute_student_count',
-        store=True,
-        help='Students currently enrolled'
-    )
+    # TODO: Uncomment when lms.enrollment model is created in Phase 6
+    # enrollment_ids = fields.One2many(
+    #     'lms.enrollment',
+    #     'course_id',
+    #     string='Enrollments'
+    # )
+    #
+    # enrollment_count = fields.Integer(
+    #     string='Enrollments',
+    #     compute='_compute_enrollment_count',
+    #     store=True
+    # )
+    #
+    # student_count = fields.Integer(
+    #     string='Active Students',
+    #     compute='_compute_student_count',
+    #     store=True,
+    #     help='Students currently enrolled'
+    # )
 
     # ========== PRICING ==========
     price = fields.Monetary(
@@ -187,25 +189,26 @@ class LmsCourse(models.Model):
     )
 
     # ========== RATINGS & REVIEWS (Phase 5+) ==========
-    review_ids = fields.One2many(
-        'lms.review',
-        'course_id',
-        string='Reviews'
-    )
-
-    rating_average = fields.Float(
-        string='Average Rating',
-        compute='_compute_rating',
-        store=True,
-        digits=(3, 2),  # e.g., 4.75
-        help='Average student rating'
-    )
-
-    rating_count = fields.Integer(
-        string='Number of Ratings',
-        compute='_compute_rating',
-        store=True
-    )
+    # TODO: Uncomment when lms.review model is created in Phase 5+
+    # review_ids = fields.One2many(
+    #     'lms.review',
+    #     'course_id',
+    #     string='Reviews'
+    # )
+    #
+    # rating_average = fields.Float(
+    #     string='Average Rating',
+    #     compute='_compute_rating',
+    #     store=True,
+    #     digits=(3, 2),  # e.g., 4.75
+    #     help='Average student rating'
+    # )
+    #
+    # rating_count = fields.Integer(
+    #     string='Number of Ratings',
+    #     compute='_compute_rating',
+    #     store=True
+    # )
 
     # ========== CERTIFICATES (Phase 9) ==========
     has_certificate = fields.Boolean(
@@ -214,11 +217,12 @@ class LmsCourse(models.Model):
         help='Students receive certificate upon completion'
     )
 
-    certificate_template_id = fields.Many2one(
-        'lms.certificate.template',
-        string='Certificate Template',
-        help='Template used for certificate generation'
-    )
+    # TODO: Uncomment when lms.certificate.template model is created in Phase 9
+    # certificate_template_id = fields.Many2one(
+    #     'lms.certificate.template',
+    #     string='Certificate Template',
+    #     help='Template used for certificate generation'
+    # )
 
     # ========== PREREQUISITES ==========
     prerequisite_ids = fields.Many2many(
@@ -250,38 +254,39 @@ class LmsCourse(models.Model):
 
     # ========== COMPUTED METHODS ==========
 
-    @api.depends('chapter_ids')
-    def _compute_chapter_count(self):
-        for course in self:
-            course.chapter_count = len(course.chapter_ids)
-
-    @api.depends('chapter_ids.lesson_ids')
-    def _compute_lesson_count(self):
-        for course in self:
-            course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
-
-    @api.depends('enrollment_ids')
-    def _compute_enrollment_count(self):
-        for course in self:
-            course.enrollment_count = len(course.enrollment_ids)
-
-    @api.depends('enrollment_ids.state')
-    def _compute_student_count(self):
-        for course in self:
-            course.student_count = len(course.enrollment_ids.filtered(
-                lambda e: e.state in ['enrolled', 'in_progress']
-            ))
-
-    @api.depends('review_ids.rating')
-    def _compute_rating(self):
-        for course in self:
-            if course.review_ids:
-                ratings = course.review_ids.mapped('rating')
-                course.rating_average = sum(ratings) / len(ratings)
-                course.rating_count = len(ratings)
-            else:
-                course.rating_average = 0.0
-                course.rating_count = 0
+    # TODO: Uncomment when chapter, enrollment, and review models are created
+    # @api.depends('chapter_ids')
+    # def _compute_chapter_count(self):
+    #     for course in self:
+    #         course.chapter_count = len(course.chapter_ids)
+    #
+    # @api.depends('chapter_ids.lesson_ids')
+    # def _compute_lesson_count(self):
+    #     for course in self:
+    #         course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
+    #
+    # @api.depends('enrollment_ids')
+    # def _compute_enrollment_count(self):
+    #     for course in self:
+    #         course.enrollment_count = len(course.enrollment_ids)
+    #
+    # @api.depends('enrollment_ids.state')
+    # def _compute_student_count(self):
+    #     for course in self:
+    #         course.student_count = len(course.enrollment_ids.filtered(
+    #             lambda e: e.state in ['enrolled', 'in_progress']
+    #         ))
+    #
+    # @api.depends('review_ids.rating')
+    # def _compute_rating(self):
+    #     for course in self:
+    #         if course.review_ids:
+    #             ratings = course.review_ids.mapped('rating')
+    #             course.rating_average = sum(ratings) / len(ratings)
+    #             course.rating_count = len(ratings)
+    #         else:
+    #             course.rating_average = 0.0
+    #             course.rating_count = 0
 
     @api.depends('price')
     def _compute_is_free(self):
