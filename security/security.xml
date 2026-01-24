@@ -46,15 +46,11 @@
 
         <!-- Course Record Rules -->
 
-        <!-- Students: See only published courses OR enrolled courses -->
+        <!-- Students: See only published courses (enrollment check added in Phase 6) -->
         <record id="lms_course_student_rule" model="ir.rule">
-            <field name="name">Student: Published or Enrolled Courses</field>
+            <field name="name">Student: Published Courses</field>
             <field name="model_id" ref="model_lms_course"/>
-            <field name="domain_force">[
-                '|',
-                    ('is_published', '=', True),
-                    ('enrollment_ids.student_id', '=', user.id)
-            ]</field>
+            <field name="domain_force">[('is_published', '=', True)]</field>
             <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
@@ -87,15 +83,11 @@
 
         <!-- Chapter Record Rules -->
 
-        <!-- Students: Chapters of enrolled/published courses -->
+        <!-- Students: Chapters of published courses (enrollment check added in Phase 6) -->
         <record id="lms_chapter_student_rule" model="ir.rule">
-            <field name="name">Student: Chapters of Enrolled Courses</field>
+            <field name="name">Student: Chapters of Published Courses</field>
             <field name="model_id" ref="model_lms_chapter"/>
-            <field name="domain_force">[
-                '|',
-                    ('course_id.is_published', '=', True),
-                    ('course_id.enrollment_ids.student_id', '=', user.id)
-            ]</field>
+            <field name="domain_force">[('course_id.is_published', '=', True)]</field>
             <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
@@ -117,16 +109,14 @@
 
         <!-- Lesson Record Rules -->
 
-        <!-- Students: Lessons of enrolled/published courses + preview lessons -->
+        <!-- Students: Lessons of published courses + preview lessons (enrollment check added in Phase 6) -->
         <record id="lms_lesson_student_rule" model="ir.rule">
-            <field name="name">Student: Enrolled/Preview Lessons</field>
+            <field name="name">Student: Published/Preview Lessons</field>
             <field name="model_id" ref="model_lms_lesson"/>
             <field name="domain_force">[
                 '|',
                     ('is_preview', '=', True),
-                    '|',
-                        ('course_id.is_published', '=', True),
-                        ('course_id.enrollment_ids.student_id', '=', user.id)
+                    ('course_id.is_published', '=', True)
             ]</field>
             <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
             <field name="perm_read" eval="True"/>

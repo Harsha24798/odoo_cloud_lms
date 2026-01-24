@@ -33,9 +33,9 @@
         'portal',         # Student/instructor portal access
     ],
     'data': [
-        # Security files will be loaded first
-        # 'security/security.xml',
-        # 'security/ir.model.access.csv',
+        # Security files (MUST be first!)
+        'security/security.xml',
+        'security/ir.model.access.csv',
 
         # Data files
         'data/sequence.xml',
