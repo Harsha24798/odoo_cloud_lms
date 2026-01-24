@@ -1,0 +1,21 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_course_student,lms.course student,model_lms_course,group_lms_student,1,0,0,0
+access_course_instructor,lms.course instructor,model_lms_course,group_lms_instructor,1,1,1,1
+access_course_manager,lms.course manager,model_lms_course,group_lms_manager,1,1,1,1
+access_course_admin,lms.course admin,model_lms_course,group_lms_admin,1,1,1,1
+access_category_student,lms.course.category student,model_lms_course_category,group_lms_student,1,0,0,0
+access_category_instructor,lms.course.category instructor,model_lms_course_category,group_lms_instructor,1,0,0,0
+access_category_manager,lms.course.category manager,model_lms_course_category,group_lms_manager,1,1,1,1
+access_category_admin,lms.course.category admin,model_lms_course_category,group_lms_admin,1,1,1,1
+access_tag_student,lms.course.tag student,model_lms_course_tag,group_lms_student,1,0,0,0
+access_tag_instructor,lms.course.tag instructor,model_lms_course_tag,group_lms_instructor,1,0,0,0
+access_tag_manager,lms.course.tag manager,model_lms_course_tag,group_lms_manager,1,1,1,1
+access_tag_admin,lms.course.tag admin,model_lms_course_tag,group_lms_admin,1,1,1,1
+access_chapter_student,lms.chapter student,model_lms_chapter,group_lms_student,1,0,0,0
+access_chapter_instructor,lms.chapter instructor,model_lms_chapter,group_lms_instructor,1,1,1,1
+access_chapter_manager,lms.chapter manager,model_lms_chapter,group_lms_manager,1,1,1,1
+access_chapter_admin,lms.chapter admin,model_lms_chapter,group_lms_admin,1,1,1,1
+access_lesson_student,lms.lesson student,model_lms_lesson,group_lms_student,1,0,0,0
+access_lesson_instructor,lms.lesson instructor,model_lms_lesson,group_lms_instructor,1,1,1,1
+access_lesson_manager,lms.lesson manager,model_lms_lesson,group_lms_manager,1,1,1,1
+access_lesson_admin,lms.lesson admin,model_lms_lesson,group_lms_admin,1,1,1,1
