@@ -41,8 +41,10 @@
         'data/sequence.xml',
 
         # Views
-        # 'views/menu.xml',
-        # 'views/course_view.xml',
+        'views/course_view.xml',
+        'views/chapter_view.xml',
+        'views/lesson_view.xml',
+        'views/menu.xml',
     ],
     'demo': [
         # Demo data for testing

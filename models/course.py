@@ -126,26 +126,25 @@ class LmsCourse(models.Model):
     )
 
     # ========== CONTENT STRUCTURE (Phase 3) ==========
-    # TODO: Uncomment when lms.chapter model is created in Phase 3
-    # chapter_ids = fields.One2many(
-    #     'lms.chapter',
-    #     'course_id',
-    #     string='Chapters',
-    #     copy=True,  # Copy chapters when duplicating course
-    #     help='Course chapters/modules'
-    # )
-    #
-    # chapter_count = fields.Integer(
-    #     string='Chapters',
-    #     compute='_compute_chapter_count',
-    #     store=True
-    # )
-    #
-    # lesson_count = fields.Integer(
-    #     string='Total Lessons',
-    #     compute='_compute_lesson_count',
-    #     store=True
-    # )
+    chapter_ids = fields.One2many(
+        'lms.chapter',
+        'course_id',
+        string='Chapters',
+        copy=True,  # Copy chapters when duplicating course
+        help='Course chapters/modules'
+    )
+
+    chapter_count = fields.Integer(
+        string='Chapters',
+        compute='_compute_chapter_count',
+        store=True
+    )
+
+    lesson_count = fields.Integer(
+        string='Total Lessons',
+        compute='_compute_lesson_count',
+        store=True
+    )
 
     # ========== ENROLLMENT & STUDENTS (Phase 6) ==========
     # TODO: Uncomment when lms.enrollment model is created in Phase 6
@@ -254,17 +253,17 @@ class LmsCourse(models.Model):
 
     # ========== COMPUTED METHODS ==========
 
-    # TODO: Uncomment when chapter, enrollment, and review models are created
-    # @api.depends('chapter_ids')
-    # def _compute_chapter_count(self):
-    #     for course in self:
-    #         course.chapter_count = len(course.chapter_ids)
-    #
-    # @api.depends('chapter_ids.lesson_ids')
-    # def _compute_lesson_count(self):
-    #     for course in self:
-    #         course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
-    #
+    @api.depends('chapter_ids')
+    def _compute_chapter_count(self):
+        for course in self:
+            course.chapter_count = len(course.chapter_ids)
+
+    @api.depends('chapter_ids.lesson_ids')
+    def _compute_lesson_count(self):
+        for course in self:
+            course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
+
+    # TODO: Uncomment when enrollment and review models are created
     # @api.depends('enrollment_ids')
     # def _compute_enrollment_count(self):
     #     for course in self:

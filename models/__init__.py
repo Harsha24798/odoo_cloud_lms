@@ -5,5 +5,6 @@
 from . import course_category
 from . import course
 from . import course_tag
+from . import chapter
+from . import lesson
 # from . import enrollment
-# from . import lesson
