@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Course Tree View -->
+    <record id="lms_course_view_tree" model="ir.ui.view">
+        <field name="name">lms.course.view.tree</field>
+        <field name="model">lms.course</field>
+        <field name="arch" type="xml">
+            <tree string="Courses">
+                <field name="sequence" widget="handle"/>
+                <field name="cover_image" widget="image" width="50"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="instructor_name"/>
+                <field name="level"/>
+                <field name="chapter_count"/>
+                <field name="lesson_count"/>
+                <field name="price" widget="monetary"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" decoration-info="state == 'draft'" decoration-success="state == 'published'"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Course Form View -->
+    <record id="lms_course_view_form" model="ir.ui.view">
+        <field name="name">lms.course.view.form</field>
+        <field name="model">lms.course</field>
+        <field name="arch" type="xml">
+            <form string="Course">
+                <header>
+                    <button name="action_publish" string="Publish" type="object" 
+                            class="oe_highlight" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_unpublish" string="Unpublish" type="object" 
+                            attrs="{'invisible': [('state', '!=', 'published')]}"/>
+                    <button name="action_archive_course" string="Archive" type="object" 
+                            attrs="{'invisible': [('state', '=', 'archived')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <field name="cover_image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Course Title..."/>
+                        </h1>
+                        <h3>
+                            <field name="code" readonly="1"/>
+                        </h3>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="category_id"/>
+                            <field name="instructor_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="level"/>
+                            <field name="language"/>
+                        </group>
+                        <group>
+                            <field name="duration_hours" widget="float_time"/>
+                            <field name="price"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="is_free" invisible="1"/>
+                            <field name="chapter_count"/>
+                            <field name="lesson_count"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description">
+                            <group>
+                                <field name="short_description" placeholder="Brief summary for course listings..."/>
+                            </group>
+                            <separator string="Full Description"/>
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Content">
+                            <field name="chapter_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="lesson_count"/>
+                                    <field name="duration_minutes" widget="float_time"/>
+                                    <field name="is_locked"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Prerequisites">
+                            <field name="prerequisite_ids">
+                                <tree>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="level"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Settings">
+                            <group>
+                                <group string="Publishing">
+                                    <field name="is_published"/>
+                                    <field name="publish_date"/>
+                                </group>
+                                <group string="Certificates">
+                                    <field name="has_certificate"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Media">
+                            <group>
+                                <field name="cover_image_filename" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Course Search View -->
+    <record id="lms_course_view_search" model="ir.ui.view">
+        <field name="name">lms.course.view.search</field>
+        <field name="model">lms.course</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Course"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <field name="instructor_id"/>
+                <field name="tag_ids"/>
+                
+                <filter string="Published" name="filter_published" domain="[('state', '=', 'published')]"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Archived" name="filter_archived" domain="[('state', '=', 'archived')]"/>
+                
+                <separator/>
+                <filter string="Free" name="filter_free" domain="[('is_free', '=', True)]"/>
+                <filter string="Paid" name="filter_paid" domain="[('is_free', '=', False)]"/>
+                
+                <separator/>
+                <filter string="Beginner" name="filter_beginner" domain="[('level', '=', 'beginner')]"/>
+                <filter string="Intermediate" name="filter_intermediate" domain="[('level', '=', 'intermediate')]"/>
+                <filter string="Advanced" name="filter_advanced" domain="[('level', '=', 'advanced')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Instructor" name="group_instructor" context="{'group_by': 'instructor_id'}"/>
+                    <filter string="Level" name="group_level" context="{'group_by': 'level'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Course Kanban View -->
+    <record id="lms_course_view_kanban" model="ir.ui.view">
+        <field name="name">lms.course.view.kanban</field>
+        <field name="model">lms.course</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="id"/>
+                <field name="name"/>
+                <field name="cover_image"/>
+                <field name="category_id"/>
+                <field name="level"/>
+                <field name="price"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('lms.course', 'cover_image', record.id.raw_value)" alt="Course"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="o_kanban_record_subtitle">
+                                    <field name="category_id"/>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="level" widget="badge"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'published'"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="price" widget="monetary"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Course Action -->
+    <record id="lms_course_action" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">lms.course</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_filter_published': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first course
+            </p>
+        </field>
+    </record>
+
+    <!-- Course Category Tree View -->
+    <record id="lms_course_category_view_tree" model="ir.ui.view">
+        <field name="name">lms.course.category.view.tree</field>
+        <field name="model">lms.course.category</field>
+        <field name="arch" type="xml">
+            <tree string="Categories">
+                <field name="sequence" widget="handle"/>
+                <field name="icon" widget="image"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="course_count"/>
+                <field name="parent_id"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Course Category Form View -->
+    <record id="lms_course_category_view_form" model="ir.ui.view">
+        <field name="name">lms.course.category.view.form</field>
+        <field name="model">lms.course.category</field>
+        <field name="arch" type="xml">
+            <form string="Category">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="parent_id"/>
+                        </group>
+                        <group>
+                            <field name="icon"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="course_count"/>
+                        </group>
+                    </group>
+                    <separator string="Description"/>
+                    <field name="description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Course Category Action -->
+    <record id="lms_course_category_action" model="ir.actions.act_window">
+        <field name="name">Categories</field>
+        <field name="res_model">lms.course.category</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first category
+            </p>
+        </field>
+    </record>
+
+    <!-- Course Tag Action -->
+    <record id="lms_course_tag_action" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">lms.course.tag</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
