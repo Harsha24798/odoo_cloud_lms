@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Chapter Tree View -->
+    <record id="lms_chapter_view_tree" model="ir.ui.view">
+        <field name="name">lms.chapter.view.tree</field>
+        <field name="model">lms.chapter</field>
+        <field name="arch" type="xml">
+            <tree string="Chapters">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="lesson_count"/>
+                <field name="duration_minutes" widget="float_time"/>
+                <field name="is_locked"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Chapter Form View -->
+    <record id="lms_chapter_view_form" model="ir.ui.view">
+        <field name="name">lms.chapter.view.form</field>
+        <field name="model">lms.chapter</field>
+        <field name="arch" type="xml">
+            <form string="Chapter">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="course_id"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="lesson_count"/>
+                            <field name="duration_minutes" widget="float_time"/>
+                            <field name="is_locked"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Lessons">
+                            <field name="lesson_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="lesson_type"/>
+                                    <field name="duration_minutes" widget="float_time"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="is_preview"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Chapter Action -->
+    <record id="lms_chapter_action" model="ir.actions.act_window">
+        <field name="name">Chapters</field>
+        <field name="res_model">lms.chapter</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first chapter
+            </p>
+        </field>
+    </record>
+</odoo>
