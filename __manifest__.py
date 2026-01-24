@@ -38,7 +38,7 @@
         # 'security/ir.model.access.csv',
 
         # Data files
-        # 'data/sequence.xml',
+        'data/sequence.xml',
 
         # Views
         # 'views/menu.xml',

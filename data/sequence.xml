@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Course Code Sequence -->
+        <record id="seq_lms_course" model="ir.sequence">
+            <field name="name">LMS Course Sequence</field>
+            <field name="code">lms.course</field>
+            <field name="prefix">COURSE</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+        </record>
+    </data>
+</odoo>
