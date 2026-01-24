@@ -49,21 +49,21 @@
                         </page>
 
                         <!-- Video Content Page -->
-                        <page string="Video Content" attrs="{'invisible': [('lesson_type', '!=', 'video')]}">
+                        <page string="Video Content" invisible="lesson_type != 'video'">
                             <group>
                                 <group>
                                     <field name="video_type"/>
-                                    <field name="video_url" attrs="{'invisible': [('video_type', '=', 'upload')]}"/>
+                                    <field name="video_url" invisible="video_type == 'upload'"/>
                                 </group>
                                 <group>
-                                    <field name="video_file" filename="video_filename" attrs="{'invisible': [('video_type', '!=', 'upload')]}"/>
+                                    <field name="video_file" filename="video_filename" invisible="video_type != 'upload'"/>
                                     <field name="video_filename" invisible="1"/>
                                 </group>
                             </group>
                         </page>
 
                         <!-- Document Content Page -->
-                        <page string="Document" attrs="{'invisible': [('lesson_type', '!=', 'document')]}">
+                        <page string="Document" invisible="lesson_type != 'document'">
                             <group>
                                 <field name="document_file" filename="document_filename"/>
                                 <field name="document_filename" invisible="1"/>
@@ -71,7 +71,7 @@
                         </page>
 
                         <!-- Text Content Page -->
-                        <page string="Text Content" attrs="{'invisible': [('lesson_type', '!=', 'text')]}">
+                        <page string="Text Content" invisible="lesson_type != 'text'">
                             <field name="content_html"/>
                         </page>
 

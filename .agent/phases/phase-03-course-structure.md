@@ -763,7 +763,7 @@ Add this notebook page after the "Description" page:
 </page>
 ```
 
-### Step 7: Update Manifest
+###  
 
 **File**: `cloud_lms/__manifest__.py`
 
