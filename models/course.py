@@ -316,10 +316,32 @@ class LmsCourse(models.Model):
 
     @api.model
     def create(self, vals):
-        """Override create to generate course code."""
+        """Override create to generate course code and set instructor."""
         if vals.get('code', 'New') == 'New':
             vals['code'] = self.env['ir.sequence'].next_by_code('lms.course') or 'New'
+        # Set current user as instructor if not specified
+        if not vals.get('instructor_id'):
+            vals['instructor_id'] = self.env.user.id
         return super(LmsCourse, self).create(vals)
+
+    def write(self, vals):
+        """Restrict editing published courses by non-owners."""
+        if not self.env.user.has_group('cloud_lms.group_lms_manager'):
+            for course in self:
+                if course.instructor_id != self.env.user:
+                    raise ValidationError(_(
+                        'You can only edit your own courses!'
+                    ))
+        return super(LmsCourse, self).write(vals)
+
+    def unlink(self):
+        """Prevent deletion if course has enrollments."""
+        for course in self:
+            if course.enrollment_count > 0:
+                raise ValidationError(_(
+                    'Cannot delete course with enrollments! Archive it instead.'
+                ))
+        return super(LmsCourse, self).unlink()
 
     # ========== ACTION METHODS ==========
 
