@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lesson Tree View -->
+    <record id="lms_lesson_view_tree" model="ir.ui.view">
+        <field name="name">lms.lesson.view.tree</field>
+        <field name="model">lms.lesson</field>
+        <field name="arch" type="xml">
+            <tree string="Lessons">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="chapter_id"/>
+                <field name="course_id"/>
+                <field name="lesson_type"/>
+                <field name="duration_minutes" widget="float_time"/>
+                <field name="is_mandatory"/>
+                <field name="is_preview"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Lesson Form View -->
+    <record id="lms_lesson_view_form" model="ir.ui.view">
+        <field name="name">lms.lesson.view.form</field>
+        <field name="model">lms.lesson</field>
+        <field name="arch" type="xml">
+            <form string="Lesson">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="chapter_id"/>
+                            <field name="course_id"/>
+                            <field name="lesson_type"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="duration_minutes" widget="float_time"/>
+                            <field name="is_mandatory"/>
+                            <field name="is_preview"/>
+                            <field name="allow_download"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+
+                        <!-- Video Content Page -->
+                        <page string="Video Content" attrs="{'invisible': [('lesson_type', '!=', 'video')]}">
+                            <group>
+                                <group>
+                                    <field name="video_type"/>
+                                    <field name="video_url" attrs="{'invisible': [('video_type', '=', 'upload')]}"/>
+                                </group>
+                                <group>
+                                    <field name="video_file" filename="video_filename" attrs="{'invisible': [('video_type', '!=', 'upload')]}"/>
+                                    <field name="video_filename" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Document Content Page -->
+                        <page string="Document" attrs="{'invisible': [('lesson_type', '!=', 'document')]}">
+                            <group>
+                                <field name="document_file" filename="document_filename"/>
+                                <field name="document_filename" invisible="1"/>
+                            </group>
+                        </page>
+
+                        <!-- Text Content Page -->
+                        <page string="Text Content" attrs="{'invisible': [('lesson_type', '!=', 'text')]}">
+                            <field name="content_html"/>
+                        </page>
+
+                        <!-- Quiz Page (commented out until quiz model exists) -->
+                        <!-- <page string="Quiz" attrs="{'invisible': [('lesson_type', '!=', 'quiz')]}">
+                            <group>
+                                <field name="quiz_id"/>
+                            </group>
+                        </page> -->
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Lesson Search View -->
+    <record id="lms_lesson_view_search" model="ir.ui.view">
+        <field name="name">lms.lesson.view.search</field>
+        <field name="model">lms.lesson</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Lesson"/>
+                <field name="chapter_id"/>
+                <field name="course_id"/>
+                <field name="lesson_type"/>
+                
+                <filter string="Video" name="filter_video" domain="[('lesson_type', '=', 'video')]"/>
+                <filter string="Document" name="filter_document" domain="[('lesson_type', '=', 'document')]"/>
+                <filter string="Text" name="filter_text" domain="[('lesson_type', '=', 'text')]"/>
+                <filter string="Quiz" name="filter_quiz" domain="[('lesson_type', '=', 'quiz')]"/>
+                
+                <separator/>
+                <filter string="Free Preview" name="filter_preview" domain="[('is_preview', '=', True)]"/>
+                <filter string="Mandatory" name="filter_mandatory" domain="[('is_mandatory', '=', True)]"/>
+                
+                <separator/>
+                <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Chapter" name="group_chapter" context="{'group_by': 'chapter_id'}"/>
+                    <filter string="Course" name="group_course" context="{'group_by': 'course_id'}"/>
+                    <filter string="Lesson Type" name="group_type" context="{'group_by': 'lesson_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Lesson Action -->
+    <record id="lms_lesson_action" model="ir.actions.act_window">
+        <field name="name">Lessons</field>
+        <field name="res_model">lms.lesson</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first lesson
+            </p>
+        </field>
+    </record>
+</odoo>
