@@ -78,8 +78,24 @@
                         <!-- Quiz Page -->
                         <page string="Quiz" invisible="lesson_type != 'quiz'">
                             <group>
-                                <field name="quiz_id"/>
-                                <field name="quiz_count"/>
+                                <group>
+                                    <field name="quiz_id" options="{'no_create': True}"/>
+                                    <field name="quiz_count"/>
+                                </group>
+                                <group>
+                                    <button name="%(cloud_lms.action_lms_quiz)d" 
+                                            string="Open Quiz" 
+                                            type="action" 
+                                            class="oe_highlight"
+                                            invisible="not quiz_id"
+                                            groups="cloud_lms.group_lms_student"
+                                            context="{'search_default_id': quiz_id}"/>
+                                    <button name="%(cloud_lms.action_lms_quiz)d" 
+                                            string="Manage Quizzes" 
+                                            type="action" 
+                                            class="btn-secondary"
+                                            groups="cloud_lms.group_lms_instructor"/>
+                                </group>
                             </group>
                         </page>
                     </notebook>
