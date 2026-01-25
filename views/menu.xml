@@ -48,4 +48,12 @@
               action="lms_course_tag_action"
               groups="cloud_lms.group_lms_manager"
               sequence="50"/>
+
+    <!-- Enrollment Section -->
+    <menuitem id="menu_lms_enrollment"
+              name="Enrollments"
+              parent="menu_lms_root"
+              action="lms_enrollment_action"
+              groups="cloud_lms.group_lms_student"
+              sequence="20"/>
 </odoo>

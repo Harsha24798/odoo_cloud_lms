@@ -19,3 +19,7 @@ access_lesson_student,lms.lesson student,model_lms_lesson,group_lms_student,1,0,
 access_lesson_instructor,lms.lesson instructor,model_lms_lesson,group_lms_instructor,1,1,1,1
 access_lesson_manager,lms.lesson manager,model_lms_lesson,group_lms_manager,1,1,1,1
 access_lesson_admin,lms.lesson admin,model_lms_lesson,group_lms_admin,1,1,1,1
+access_enrollment_student,lms.enrollment student,model_lms_enrollment,group_lms_student,1,1,1,0
+access_enrollment_instructor,lms.enrollment instructor,model_lms_enrollment,group_lms_instructor,1,1,1,0
+access_enrollment_manager,lms.enrollment manager,model_lms_enrollment,group_lms_manager,1,1,1,1
+access_enrollment_admin,lms.enrollment admin,model_lms_enrollment,group_lms_admin,1,1,1,1

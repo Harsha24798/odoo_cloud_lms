@@ -147,25 +147,24 @@ class LmsCourse(models.Model):
     )
 
     # ========== ENROLLMENT & STUDENTS (Phase 6) ==========
-    # TODO: Uncomment when lms.enrollment model is created in Phase 6
-    # enrollment_ids = fields.One2many(
-    #     'lms.enrollment',
-    #     'course_id',
-    #     string='Enrollments'
-    # )
-    #
-    # enrollment_count = fields.Integer(
-    #     string='Enrollments',
-    #     compute='_compute_enrollment_count',
-    #     store=True
-    # )
-    #
-    # student_count = fields.Integer(
-    #     string='Active Students',
-    #     compute='_compute_student_count',
-    #     store=True,
-    #     help='Students currently enrolled'
-    # )
+    enrollment_ids = fields.One2many(
+        'lms.enrollment',
+        'course_id',
+        string='Enrollments'
+    )
+
+    enrollment_count = fields.Integer(
+        string='Enrollments',
+        compute='_compute_enrollment_count',
+        store=True
+    )
+
+    student_count = fields.Integer(
+        string='Active Students',
+        compute='_compute_student_count',
+        store=True,
+        help='Students currently enrolled'
+    )
 
     # ========== PRICING ==========
     price = fields.Monetary(
@@ -264,18 +263,19 @@ class LmsCourse(models.Model):
         for course in self:
             course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
 
-    # TODO: Uncomment when enrollment and review models are created
-    # @api.depends('enrollment_ids')
-    # def _compute_enrollment_count(self):
-    #     for course in self:
-    #         course.enrollment_count = len(course.enrollment_ids)
-    #
-    # @api.depends('enrollment_ids.state')
-    # def _compute_student_count(self):
-    #     for course in self:
-    #         course.student_count = len(course.enrollment_ids.filtered(
-    #             lambda e: e.state in ['enrolled', 'in_progress']
-    #         ))
+    @api.depends('enrollment_ids')
+    def _compute_enrollment_count(self):
+        for course in self:
+            course.enrollment_count = len(course.enrollment_ids)
+
+    @api.depends('enrollment_ids.state')
+    def _compute_student_count(self):
+        for course in self:
+            course.student_count = len(course.enrollment_ids.filtered(
+                lambda e: e.state in ['enrolled', 'in_progress']
+            ))
+
+    # TODO: Uncomment when review model is created
     #
     # @api.depends('review_ids.rating')
     # def _compute_rating(self):
@@ -403,17 +403,16 @@ class LmsCourse(models.Model):
             'target': 'current',
         }
 
-    # TODO: Uncomment when lms.enrollment model is created in Phase 6
-    # def action_view_enrollments(self):
-    #     """Smart button action to view course enrollments."""
-    #     self.ensure_one()
-    #     return {
-    #         'name': _('Enrollments'),
-    #         'type': 'ir.actions.act_window',
-    #         'res_model': 'lms.enrollment',
-    #         'view_mode': 'tree,form,kanban',
-    #         'domain': [('course_id', '=', self.id)],
-    #         'context': {'default_course_id': self.id},
-    #         'target': 'current',
-    #     }
+    def action_view_enrollments(self):
+        """Smart button action to view course enrollments."""
+        self.ensure_one()
+        return {
+            'name': _('Enrollments'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.enrollment',
+            'view_mode': 'kanban,tree,form',
+            'domain': [('course_id', '=', self.id)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
 

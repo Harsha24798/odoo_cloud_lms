@@ -149,6 +149,40 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- Enrollment Record Rules (Phase 6) -->
+
+        <!-- Students: Only their own enrollments -->
+        <record id="lms_enrollment_student_rule" model="ir.rule">
+            <field name="name">Student: Own Enrollments Only</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Enrollments for their courses -->
+        <record id="lms_enrollment_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Enrollments for Own Courses</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[('course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Managers: All enrollments -->
+        <record id="lms_enrollment_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Enrollments</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
         <!-- Tag: Everyone can read -->
         <record id="lms_tag_all_rule" model="ir.rule">
             <field name="name">All: Read Tags</field>

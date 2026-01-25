@@ -39,11 +39,13 @@
 
         # Data files
         'data/sequence.xml',
+        'data/enrollment_sequence.xml',
 
         # Views
         'views/course_view.xml',
         'views/chapter_view.xml',
         'views/lesson_view.xml',
+        'views/enrollment_view.xml',
         'views/menu.xml',
     ],
     'demo': [
@@ -52,6 +54,7 @@
         'demo/demo_categories.xml',      # Categories and Tags
         'demo/demo_courses.xml',          # Course records
         'demo/demo_chapters_lessons.xml', # Chapters and Lessons
+        'demo/demo_enrollments.xml',      # Student enrollments
     ],
     'assets': {
         # Frontend assets (CSS, JS)

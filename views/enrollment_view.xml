@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Enrollment Tree View -->
+    <record id="lms_enrollment_view_tree" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.tree</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <tree string="Enrollments" decoration-success="state=='completed'" decoration-info="state=='in_progress'" decoration-muted="state=='cancelled'">
+                <field name="display_name"/>
+                <field name="student_name"/>
+                <field name="course_name"/>
+                <field name="enroll_date"/>
+                <field name="progress_percentage" widget="progressbar"/>
+                <field name="lessons_completed"/>
+                <field name="total_lessons"/>
+                <field name="state" widget="badge" decoration-success="state=='completed'" decoration-info="state=='in_progress'" decoration-warning="state=='enrolled'" decoration-muted="state=='cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Enrollment Form View -->
+    <record id="lms_enrollment_view_form" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.form</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <form string="Enrollment">
+                <header>
+                    <button name="action_enroll" string="Enroll" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_start" string="Start Course" type="object" class="oe_highlight" invisible="state != 'enrolled'"/>
+                    <button name="action_complete" string="Mark Completed" type="object" class="oe_highlight" invisible="state not in ['enrolled', 'in_progress']"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ['completed', 'cancelled']" confirm="Are you sure you want to cancel this enrollment?"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,enrolled,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="display_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Student Information">
+                            <field name="student_id" options="{'no_create': True}"/>
+                            <field name="student_name" invisible="1"/>
+                            <field name="enroll_date"/>
+                        </group>
+                        <group string="Course Information">
+                            <field name="course_id" options="{'no_create': True}"/>
+                            <field name="course_name" invisible="1"/>
+                            <field name="total_lessons"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Progress Tracking">
+                            <field name="progress_percentage" widget="percentpie"/>
+                            <field name="lessons_completed"/>
+                            <field name="start_date"/>
+                            <field name="completion_date"/>
+                        </group>
+                        <group string="Dates &amp; Access">
+                            <field name="expiry_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Payment Details" invisible="price_paid == 0">
+                        <group>
+                            <field name="price_paid" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="is_paid"/>
+                        </group>
+                        <group>
+                            <field name="payment_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Feedback" invisible="state != 'completed'">
+                        <field name="rating" widget="priority"/>
+                        <field name="feedback" placeholder="Share your experience with this course..."/>
+                    </group>
+
+                    <notebook>
+                        <!-- TODO: Uncomment in Phase 7 -->
+                        <!-- <page string="Lesson Progress" name="lesson_progress">
+                            <field name="lesson_progress_ids">
+                                <tree>
+                                    <field name="lesson_id"/>
+                                    <field name="is_completed" widget="boolean_toggle"/>
+                                    <field name="completion_date"/>
+                                    <field name="time_spent" widget="float_time"/>
+                                </tree>
+                            </field>
+                        </page> -->
+                        <page string="Certificate" name="certificate" invisible="state != 'completed' or not has_certificate">
+                            <group>
+                                <field name="certificate_id"/>
+                                <field name="has_certificate" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Enrollment Kanban View -->
+    <record id="lms_enrollment_view_kanban" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.kanban</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" quick_create="false">
+                <field name="id"/>
+                <field name="display_name"/>
+                <field name="student_name"/>
+                <field name="course_name"/>
+                <field name="progress_percentage"/>
+                <field name="state"/>
+                <field name="lessons_completed"/>
+                <field name="total_lessons"/>
+                <progressbar field="state" colors='{"draft": "muted", "enrolled": "warning", "in_progress": "info", "completed": "success", "cancelled": "danger"}'/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <strong><field name="course_name"/></strong>
+                                    </div>
+                                    <div class="o_secondary text-muted">
+                                        <small><i class="fa fa-user"/> <field name="student_name"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_body">
+                                <div class="oe_kanban_details">
+                                    <div class="o_kanban_record_bottom mt-2">
+                                        <div class="oe_kanban_bottom_left">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-success" role="progressbar" t-attf-style="width: #{record.progress_percentage.raw_value}%"/>
+                                            </div>
+                                            <small class="text-muted">
+                                                <field name="lessons_completed"/> / <field name="total_lessons"/> lessons
+                                            </small>
+                                        </div>
+                                        <div class="oe_kanban_bottom_right">
+                                            <field name="progress_percentage" widget="integer"/>%
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer">
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <small class="text-muted">
+                                            <i class="fa fa-calendar"/> <field name="enroll_date" widget="date"/>
+                                        </small>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="state" widget="label" decoration-success="state=='completed'" decoration-info="state=='in_progress'" decoration-warning="state=='enrolled'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Enrollment Search View -->
+    <record id="lms_enrollment_view_search" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.search</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id" string="Student"/>
+                <field name="course_id" string="Course"/>
+                <field name="display_name" string="Enrollment"/>
+                
+                <filter string="My Enrollments" name="filter_my_enrollments" domain="[('student_id.user_id', '=', uid)]"/>
+                
+                <separator/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Enrolled" name="filter_enrolled" domain="[('state', '=', 'enrolled')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                
+                <separator/>
+                <filter string="Active Enrollments" name="filter_active" domain="[('state', 'in', ['enrolled', 'in_progress'])]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="Course" name="group_course" context="{'group_by': 'course_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'state'}"/>
+                    <filter string="Enrollment Date" name="group_enroll_date" context="{'group_by': 'enroll_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Enrollment Action -->
+    <record id="lms_enrollment_action" model="ir.actions.act_window">
+        <field name="name">Enrollments</field>
+        <field name="res_model">lms.enrollment</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first enrollment
+            </p>
+            <p>
+                Enroll students in courses to track their learning progress.
+            </p>
+        </field>
+    </record>
+</odoo>
