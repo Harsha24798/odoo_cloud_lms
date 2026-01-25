@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ============================================== -->
+    <!-- Quiz Attempt Views                             -->
+    <!-- ============================================== -->
+    
+    <!-- Quiz Attempt Tree View -->
+    <record id="view_lms_quiz_attempt_tree" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.tree</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <tree string="Quiz Attempts" decoration-success="passed==True" decoration-danger="passed==False and state=='completed'">
+                <field name="quiz_id"/>
+                <field name="student_id"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="duration"/>
+                <field name="score"/>
+                <field name="score_percentage" widget="progressbar"/>
+                <field name="passed" invisible="1"/>
+                <field name="requires_grading"/>
+                <field name="state" widget="badge" decoration-warning="state=='in_progress'" decoration-success="state=='completed'" decoration-danger="state=='expired'"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Quiz Attempt Form View (For Taking Quiz) -->
+    <record id="view_lms_quiz_attempt_form" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.form</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <form string="Quiz Attempt" create="false" delete="false">
+                <header>
+                    <button name="action_submit" string="Submit Quiz" type="object" class="oe_highlight" 
+                            invisible="state != 'in_progress'" groups="cloud_lms.group_lms_student"/>
+                    <button name="action_complete_grading" string="Complete Grading" type="object" class="oe_highlight" 
+                            invisible="state != 'completed' or not requires_grading" groups="cloud_lms.group_lms_instructor"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <!-- Quiz Header Info -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="quiz_id" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="student_id" readonly="1"/>
+                            <field name="enrollment_id" readonly="1"/>
+                            <field name="start_time" readonly="1"/>
+                            <field name="end_time" readonly="1" invisible="state == 'in_progress'"/>
+                        </group>
+                        <group>
+                            <field name="duration" widget="float_time" readonly="1" invisible="state == 'in_progress'"/>
+                            <field name="time_remaining" widget="float_time" invisible="state != 'in_progress'" 
+                                   decoration-danger="time_remaining &lt; 5" decoration-warning="time_remaining &lt; 10"/>
+                            <field name="total_points" readonly="1"/>
+                            <field name="score" readonly="1" invisible="state != 'completed'"/>
+                            <field name="score_percentage" widget="percentpie" readonly="1" invisible="state != 'completed'"/>
+                            <field name="passed" readonly="1" invisible="state != 'completed'"/>
+                        </group>
+                    </group>
+                    
+                    <group invisible="state != 'completed'">
+                        <group>
+                            <field name="answered_count" readonly="1"/>
+                            <field name="total_questions" readonly="1"/>
+                            <field name="progress_percentage" widget="progressbar" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="requires_grading" readonly="1"/>
+                            <field name="graded_by" readonly="1" invisible="not graded_by"/>
+                            <field name="grading_date" readonly="1" invisible="not grading_date"/>
+                        </group>
+                    </group>
+                    
+                    <!-- Instructor Notes (for grading) -->
+                    <group string="Instructor Notes" invisible="state != 'completed'" groups="cloud_lms.group_lms_instructor">
+                        <field name="instructor_notes" nolabel="1"/>
+                    </group>
+                    
+                    <!-- Questions & Answers -->
+                    <notebook>
+                        <page string="Questions">
+                            <field name="answer_ids" mode="tree,form" readonly="state != 'in_progress'">
+                                <tree string="Answers" decoration-success="is_correct==True" decoration-danger="is_correct==False" editable="bottom">
+                                    <field name="question_id" readonly="1"/>
+                                    <field name="question_type" readonly="1" invisible="1"/>
+                                    <field name="max_points" readonly="1"/>
+                                    
+                                    <!-- Multiple Choice -->
+                                    <field name="selected_option_id" 
+                                           invisible="question_type != 'multiple_choice'" 
+                                           domain="[('question_id', '=', question_id)]"/>
+                                    
+                                    <!-- True/False -->
+                                    <field name="answer_bool" 
+                                           invisible="question_type != 'true_false'" 
+                                           widget="boolean_toggle"/>
+                                    
+                                    <!-- Fill Blank / Essay -->
+                                    <field name="answer_text" 
+                                           invisible="question_type not in ['fill_blank', 'essay']"/>
+                                    
+                                    <field name="is_correct" readonly="1" invisible="parent.state == 'in_progress'"/>
+                                    <field name="points_earned" readonly="1" invisible="parent.state == 'in_progress'"/>
+                                    <field name="is_graded" invisible="1"/>
+                                    <field name="requires_grading" invisible="1"/>
+                                </tree>
+                                
+                                <form string="Answer">
+                                    <sheet>
+                                        <group>
+                                            <field name="question_id" readonly="1"/>
+                                            <field name="question_type" readonly="1" invisible="1"/>
+                                            <field name="max_points" readonly="1"/>
+                                        </group>
+                                        
+                                        <!-- Question Text -->
+                                        <group string="Question">
+                                            <field name="question_text" nolabel="1" readonly="1"/>
+                                        </group>
+                                        
+                                        <!-- Multiple Choice Answer -->
+                                        <group string="Your Answer" invisible="question_type != 'multiple_choice'">
+                                            <field name="selected_option_id" nolabel="1" 
+                                                   domain="[('question_id', '=', question_id)]" 
+                                                   readonly="parent.state != 'in_progress'"/>
+                                        </group>
+                                        
+                                        <!-- True/False Answer -->
+                                        <group string="Your Answer" invisible="question_type != 'true_false'">
+                                            <field name="answer_bool" widget="radio" nolabel="1" 
+                                                   readonly="parent.state != 'in_progress'"/>
+                                        </group>
+                                        
+                                        <!-- Fill Blank Answer -->
+                                        <group string="Your Answer" invisible="question_type != 'fill_blank'">
+                                            <field name="answer_text" nolabel="1" 
+                                                   readonly="parent.state != 'in_progress'"/>
+                                        </group>
+                                        
+                                        <!-- Essay Answer -->
+                                        <group string="Your Answer" invisible="question_type != 'essay'">
+                                            <field name="answer_text" nolabel="1" widget="html" 
+                                                   readonly="parent.state != 'in_progress'"/>
+                                        </group>
+                                        
+                                        <!-- Grading Section (Visible after completion) -->
+                                        <group string="Grading" invisible="parent.state == 'in_progress'">
+                                            <field name="is_correct" readonly="1"/>
+                                            <field name="points_earned" readonly="question_type != 'essay'" 
+                                                   groups="cloud_lms.group_lms_instructor"/>
+                                            <field name="is_graded" readonly="1"/>
+                                            <field name="requires_grading" readonly="1"/>
+                                        </group>
+                                        
+                                        <!-- Feedback (for essay questions) -->
+                                        <group string="Instructor Feedback" invisible="question_type != 'essay'" 
+                                               groups="cloud_lms.group_lms_instructor">
+                                            <field name="grader_feedback" nolabel="1"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Quiz Attempt Kanban View -->
+    <record id="view_lms_quiz_attempt_kanban" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.kanban</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <kanban string="Quiz Attempts" default_group_by="state">
+                <field name="quiz_id"/>
+                <field name="student_id"/>
+                <field name="score_percentage"/>
+                <field name="passed"/>
+                <field name="requires_grading"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="student_id"/>
+                                    </strong>
+                                    <div class="o_kanban_record_subtitle">
+                                        <field name="quiz_id"/>
+                                    </div>
+                                </div>
+                                <t t-if="record.state.raw_value == 'completed'">
+                                    <span t-if="record.passed.raw_value" class="badge badge-success">
+                                        Passed
+                                    </span>
+                                    <span t-else="" class="badge badge-danger">
+                                        Failed
+                                    </span>
+                                </t>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <t t-if="record.state.raw_value == 'completed'">
+                                    <div>
+                                        Score: <strong><field name="score_percentage" widget="integer"/>%</strong>
+                                    </div>
+                                    <t t-if="record.requires_grading.raw_value">
+                                        <span class="badge badge-warning">
+                                            <i class="fa fa-exclamation-triangle"/> Needs Grading
+                                        </span>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <field name="start_time"/>
+                                </t>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <field name="start_time" widget="date"/>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state" widget="label_selection"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <!-- Quiz Attempt Search View -->
+    <record id="view_lms_quiz_attempt_search" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.search</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <search string="Search Attempts">
+                <field name="quiz_id"/>
+                <field name="student_id"/>
+                <filter string="My Attempts" name="my_attempts" domain="[('student_id','=',uid)]"/>
+                <separator/>
+                <filter string="In Progress" name="in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Completed" name="completed" domain="[('state','=','completed')]"/>
+                <filter string="Passed" name="passed" domain="[('passed','=',True)]"/>
+                <filter string="Failed" name="failed" domain="[('passed','=',False),('state','=','completed')]"/>
+                <filter string="Needs Grading" name="needs_grading" domain="[('requires_grading','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Quiz" name="group_quiz" context="{'group_by':'quiz_id'}"/>
+                    <filter string="Student" name="group_student" context="{'group_by':'student_id'}"/>
+                    <filter string="Start Date" name="group_start_date" context="{'group_by':'start_time'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Quiz Attempt Action -->
+    <record id="action_lms_quiz_attempt" model="ir.actions.act_window">
+        <field name="name">Quiz Attempts</field>
+        <field name="res_model">lms.quiz.attempt</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_my_attempts': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No quiz attempts yet
+            </p>
+            <p>
+                When students take quizzes, their attempts will appear here.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Menu Item for Students -->
+    <menuitem id="menu_lms_quiz_attempt"
+              name="My Quiz Attempts"
+              parent="menu_lms_courses"
+              action="action_lms_quiz_attempt"
+              sequence="41"
+              groups="cloud_lms.group_lms_student"/>
+    
+    <!-- Menu Item for Instructors (All Attempts) -->
+    <menuitem id="menu_lms_quiz_attempt_all"
+              name="All Quiz Attempts"
+              parent="menu_lms_courses"
+              action="action_lms_quiz_attempt"
+              sequence="42"
+              groups="cloud_lms.group_lms_instructor"/>
+    
+</odoo>

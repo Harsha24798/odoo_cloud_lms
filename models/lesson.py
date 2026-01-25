@@ -95,14 +95,18 @@ class LmsLesson(models.Model):
         help='Rich text content for text-based lessons'
     )
 
-    # ========== QUIZ REFERENCE (Phase 5) ==========
-    # TODO: Uncomment when lms.quiz model is created in Phase 5
-    # quiz_id = fields.Many2one(
-    #     'lms.quiz',
-    #     string='Quiz',
-    #     ondelete='set null',
-    #     help='Linked quiz for assessment'
-    # )
+    # ========== QUIZ REFERENCE (Phase 8) ==========
+    quiz_id = fields.Many2one(
+        'lms.quiz',
+        string='Quiz',
+        ondelete='set null',
+        help='Linked quiz for assessment'
+    )
+    
+    quiz_count = fields.Integer(
+        string='Quizzes',
+        compute='_compute_quiz_count'
+    )
 
     # ========== SETTINGS ==========
     sequence = fields.Integer(
@@ -158,6 +162,12 @@ class LmsLesson(models.Model):
     )
 
     # ========== COMPUTED METHODS ==========
+    
+    def _compute_quiz_count(self):
+        for lesson in self:
+            lesson.quiz_count = self.env['lms.quiz'].search_count([
+                ('lesson_id', '=', lesson.id)
+            ])
 
     # TODO: Uncomment when progress tracking is implemented
     # @api.depends('progress_ids.state')

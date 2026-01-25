@@ -9,3 +9,8 @@ from . import chapter
 from . import lesson
 from . import enrollment
 from . import lesson_progress
+from . import quiz
+from . import question
+from . import question_option
+from . import quiz_attempt
+from . import quiz_answer

@@ -75,12 +75,13 @@
                             <field name="content_html"/>
                         </page>
 
-                        <!-- Quiz Page (commented out until quiz model exists) -->
-                        <!-- <page string="Quiz" attrs="{'invisible': [('lesson_type', '!=', 'quiz')]}">
+                        <!-- Quiz Page -->
+                        <page string="Quiz" invisible="lesson_type != 'quiz'">
                             <group>
                                 <field name="quiz_id"/>
+                                <field name="quiz_count"/>
                             </group>
-                        </page> -->
+                        </page>
                     </notebook>
                 </sheet>
 

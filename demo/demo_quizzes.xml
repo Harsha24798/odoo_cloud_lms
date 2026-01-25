@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- ================================================================= -->
+        <!-- Demo Quiz Data (Phase 8) - 3 Quizzes with Questions               -->
+        <!-- ================================================================= -->
+        
+        <!-- Quiz 1: Python Basics Quiz (for Python course, lesson_python_operators) -->
+        <record id="quiz_python_basics" model="lms.quiz">
+            <field name="name">Python Basics Quiz</field>
+            <field name="lesson_id" ref="lesson_python_operators"/>
+            <field name="description"><![CDATA[
+                <p>Test your understanding of Python basics including variables, operators, and data types.</p>
+                <p><strong>Instructions:</strong></p>
+                <ul>
+                    <li>Read each question carefully</li>
+                    <li>Select the best answer for each question</li>
+                    <li>You need 70% to pass</li>
+                </ul>
+            ]]></field>
+            <field name="passing_score">70.0</field>
+            <field name="time_limit">15</field>
+            <field name="max_attempts">3</field>
+            <field name="shuffle_questions" eval="True"/>
+            <field name="shuffle_options" eval="True"/>
+            <field name="show_correct_answers" eval="True"/>
+            <field name="allow_review" eval="True"/>
+            <field name="state">draft</field>
+            <field name="sequence">10</field>
+        </record>
+        
+        <!-- Python Quiz Questions -->
+        <record id="question_python_1" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_python_basics"/>
+            <field name="sequence">1</field>
+            <field name="question_type">multiple_choice</field>
+            <field name="question"><![CDATA[<p>What is the correct way to declare a variable in Python?</p>]]></field>
+            <field name="points">2.0</field>
+            <field name="explanation"><![CDATA[<p>Python uses dynamic typing, so you don't need to declare variable types explicitly.</p>]]></field>
+        </record>
+        
+        <record id="option_python_1_a" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_python_1"/>
+            <field name="sequence">1</field>
+            <field name="option_text">x = 10</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        
+        <record id="option_python_1_b" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_python_1"/>
+            <field name="sequence">2</field>
+            <field name="option_text">int x = 10</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="option_python_1_c" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_python_1"/>
+            <field name="sequence">3</field>
+            <field name="option_text">var x = 10</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="option_python_1_d" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_python_1"/>
+            <field name="sequence">4</field>
+            <field name="option_text">declare x = 10</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="question_python_2" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_python_basics"/>
+            <field name="sequence">2</field>
+            <field name="question_type">true_false</field>
+            <field name="question"><![CDATA[<p>Python is a case-sensitive programming language.</p>]]></field>
+            <field name="points">1.0</field>
+            <field name="correct_answer_bool" eval="True"/>
+            <field name="explanation"><![CDATA[<p>Yes! 'Variable' and 'variable' are two different identifiers in Python.</p>]]></field>
+        </record>
+        
+        <record id="question_python_3" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_python_basics"/>
+            <field name="sequence">3</field>
+            <field name="question_type">fill_blank</field>
+            <field name="question"><![CDATA[<p>What symbol is used for exponentiation in Python? (e.g., 2 to the power of 3)</p>]]></field>
+            <field name="points">1.0</field>
+            <field name="correct_answer_text">**</field>
+            <field name="case_sensitive" eval="False"/>
+            <field name="explanation"><![CDATA[<p>The ** operator is used for exponentiation (e.g., 2**3 = 8)</p>]]></field>
+        </record>
+        
+        <!-- Quiz 2: Introduction to Programming Quiz (for Free course) -->
+        <record id="quiz_intro_programming" model="lms.quiz">
+            <field name="name">Introduction to Programming Quiz</field>
+            <field name="lesson_id" ref="lesson_free_career_options"/>
+            <field name="description"><![CDATA[
+                <p>Quick assessment on programming fundamentals and career options.</p>
+                <p>This quiz has no time limit - take your time!</p>
+            ]]></field>
+            <field name="passing_score">60.0</field>
+            <field name="time_limit">0</field>
+            <field name="max_attempts">0</field>
+            <field name="shuffle_questions" eval="False"/>
+            <field name="shuffle_options" eval="False"/>
+            <field name="show_correct_answers" eval="True"/>
+            <field name="allow_review" eval="True"/>
+            <field name="state">draft</field>
+            <field name="sequence">10</field>
+        </record>
+        
+        <!-- Intro Quiz Questions -->
+        <record id="question_intro_1" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_intro_programming"/>
+            <field name="sequence">1</field>
+            <field name="question_type">multiple_choice</field>
+            <field name="question"><![CDATA[<p>What does a compiler do?</p>]]></field>
+            <field name="points">2.0</field>
+        </record>
+        
+        <record id="option_intro_1_a" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_intro_1"/>
+            <field name="sequence">1</field>
+            <field name="option_text">Translates source code to machine code</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        
+        <record id="option_intro_1_b" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_intro_1"/>
+            <field name="sequence">2</field>
+            <field name="option_text">Runs programs directly</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="option_intro_1_c" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_intro_1"/>
+            <field name="sequence">3</field>
+            <field name="option_text">Debugs errors in code</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="question_intro_2" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_intro_programming"/>
+            <field name="sequence">2</field>
+            <field name="question_type">essay</field>
+            <field name="question"><![CDATA[<p>Describe in 2-3 sentences why you want to learn programming and what you hope to achieve.</p>]]></field>
+            <field name="points">3.0</field>
+            <field name="correct_answer_text"><![CDATA[
+                <p>Model answer: Students should express genuine interest in technology, 
+                explain specific goals (career change, problem solving, app development), 
+                and show understanding of programming's potential impact.</p>
+            ]]></field>
+        </record>
+        
+        <!-- Quiz 3: Digital Marketing Fundamentals (for Marketing course) -->
+        <record id="quiz_marketing_fundamentals" model="lms.quiz">
+            <field name="name">Digital Marketing Fundamentals Quiz</field>
+            <field name="lesson_id" ref="lesson_social_strategy"/>
+            <field name="description"><![CDATA[
+                <p>Test your knowledge of SEO, keywords, and social media strategy.</p>
+                <p><strong>Time Limit:</strong> 10 minutes</p>
+                <p><strong>Passing Score:</strong> 75%</p>
+            ]]></field>
+            <field name="passing_score">75.0</field>
+            <field name="time_limit">10</field>
+            <field name="max_attempts">2</field>
+            <field name="shuffle_questions" eval="True"/>
+            <field name="shuffle_options" eval="True"/>
+            <field name="show_correct_answers" eval="True"/>
+            <field name="allow_review" eval="True"/>
+            <field name="state">draft</field>
+            <field name="sequence">10</field>
+        </record>
+        
+        <!-- Marketing Quiz Questions -->
+        <record id="question_marketing_1" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_marketing_fundamentals"/>
+            <field name="sequence">1</field>
+            <field name="question_type">multiple_choice</field>
+            <field name="question"><![CDATA[<p>What does SEO stand for?</p>]]></field>
+            <field name="points">1.0</field>
+        </record>
+        
+        <record id="option_marketing_1_a" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_marketing_1"/>
+            <field name="sequence">1</field>
+            <field name="option_text">Search Engine Optimization</field>
+            <field name="is_correct" eval="True"/>
+        </record>
+        
+        <record id="option_marketing_1_b" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_marketing_1"/>
+            <field name="sequence">2</field>
+            <field name="option_text">Social Engagement Online</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="option_marketing_1_c" model="lms.quiz.question.option">
+            <field name="question_id" ref="question_marketing_1"/>
+            <field name="sequence">3</field>
+            <field name="option_text">System Enhancement Operation</field>
+            <field name="is_correct" eval="False"/>
+        </record>
+        
+        <record id="question_marketing_2" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_marketing_fundamentals"/>
+            <field name="sequence">2</field>
+            <field name="question_type">true_false</field>
+            <field name="question"><![CDATA[<p>Long-tail keywords are more specific and usually have lower search volume than short keywords.</p>]]></field>
+            <field name="points">2.0</field>
+            <field name="correct_answer_bool" eval="True"/>
+            <field name="explanation"><![CDATA[<p>Correct! Long-tail keywords are more specific phrases with lower competition.</p>]]></field>
+        </record>
+        
+        <record id="question_marketing_3" model="lms.quiz.question">
+            <field name="quiz_id" ref="quiz_marketing_fundamentals"/>
+            <field name="sequence">3</field>
+            <field name="question_type">fill_blank</field>
+            <field name="question"><![CDATA[<p>The practice of creating and distributing valuable content to attract customers is called _____ marketing.</p>]]></field>
+            <field name="points">2.0</field>
+            <field name="correct_answer_text">content</field>
+            <field name="case_sensitive" eval="False"/>
+        </record>
+        
+        <!-- Publish all quizzes after questions and options are created -->
+        <function model="lms.quiz" name="write">
+            <value eval="[ref('quiz_python_basics'), ref('quiz_intro_programming'), ref('quiz_marketing_fundamentals')]"/>
+            <value eval="{'state': 'published'}"/>
+        </function>
+        
+    </data>
+</odoo>

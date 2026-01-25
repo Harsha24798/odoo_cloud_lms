@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ============================================== -->
+    <!-- Quiz Views                                      -->
+    <!-- ============================================== -->
+    
+    <!-- Quiz Tree View -->
+    <record id="view_lms_quiz_tree" model="ir.ui.view">
+        <field name="name">lms.quiz.tree</field>
+        <field name="model">lms.quiz</field>
+        <field name="arch" type="xml">
+            <tree string="Quizzes" decoration-muted="state=='archived'" decoration-success="state=='published'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="lesson_id"/>
+                <field name="course_id"/>
+                <field name="question_count"/>
+                <field name="total_points"/>
+                <field name="passing_score"/>
+                <field name="time_limit"/>
+                <field name="attempt_count"/>
+                <field name="avg_score" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-info="state=='draft'" decoration-success="state=='published'" decoration-muted="state=='archived'"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Quiz Form View -->
+    <record id="view_lms_quiz_form" model="ir.ui.view">
+        <field name="name">lms.quiz.form</field>
+        <field name="model">lms.quiz</field>
+        <field name="arch" type="xml">
+            <form string="Quiz">
+                <header>
+                    <button name="action_publish" string="Publish" type="object" class="oe_highlight" 
+                            invisible="state != 'draft'" groups="cloud_lms.group_lms_instructor"/>
+                    <button name="action_draft" string="Set to Draft" type="object" 
+                            invisible="state != 'published'" groups="cloud_lms.group_lms_manager"/>
+                    <button name="action_archive_quiz" string="Archive" type="object" 
+                            invisible="state == 'archived'" groups="cloud_lms.group_lms_manager"/>
+                    <button name="action_start_attempt" string="Take Quiz" type="object" class="oe_highlight" 
+                            invisible="state != 'published'" groups="cloud_lms.group_lms_student"/>
+                    <button name="action_view_attempts" string="View Attempts" type="object" 
+                            groups="cloud_lms.group_lms_instructor"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attempts" type="object" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="attempt_count" widget="statinfo" string="Attempts"/>
+                        </button>
+                    </div>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g., Python Basics Quiz"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="lesson_id" options="{'no_create': True}"/>
+                            <field name="course_id" readonly="1"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="question_count"/>
+                            <field name="total_points"/>
+                            <field name="avg_score" widget="percentpie"/>
+                            <field name="pass_rate" widget="percentpie"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Quiz Settings">
+                            <group>
+                                <group string="Scoring">
+                                    <field name="passing_score" widget="percentage"/>
+                                    <field name="show_correct_answers"/>
+                                    <field name="allow_review"/>
+                                </group>
+                                <group string="Time &amp; Attempts">
+                                    <field name="time_limit"/>
+                                    <field name="max_attempts"/>
+                                    <field name="shuffle_questions"/>
+                                    <field name="shuffle_options"/>
+                                </group>
+                            </group>
+                            
+                            <group string="Description">
+                                <field name="description" nolabel="1"/>
+                            </group>
+                        </page>
+                        
+                        <page string="Questions">
+                            <field name="question_ids">
+                                <tree string="Questions" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="question" widget="html"/>
+                                    <field name="question_type"/>
+                                    <field name="points"/>
+                                    <field name="option_count" string="Options"/>
+                                    <field name="correct_answer_display"/>
+                                </tree>
+                                <form string="Question">
+                                    <sheet>
+                                        <group>
+                                            <group>
+                                                <field name="question_type"/>
+                                                <field name="sequence"/>
+                                                <field name="points"/>
+                                            </group>
+                                            <group>
+                                                <field name="option_count" invisible="question_type != 'multiple_choice'"/>
+                                                <field name="answer_count"/>
+                                                <field name="case_sensitive" invisible="question_type != 'fill_blank'"/>
+                                            </group>
+                                        </group>
+                                        
+                                        <group string="Question">
+                                            <field name="question" nolabel="1" widget="html"/>
+                                        </group>
+                                        
+                                        <!-- Multiple Choice Options -->
+                                        <group string="Answer Options" invisible="question_type != 'multiple_choice'">
+                                            <field name="option_ids" nolabel="1">
+                                                <tree string="Options" editable="bottom">
+                                                    <field name="sequence" widget="handle"/>
+                                                    <field name="option_text"/>
+                                                    <field name="is_correct"/>
+                                                    <field name="explanation"/>
+                                                </tree>
+                                            </field>
+                                        </group>
+                                        
+                                        <!-- True/False Answer -->
+                                        <group string="Correct Answer" invisible="question_type != 'true_false'">
+                                            <field name="correct_answer_bool" widget="radio"/>
+                                        </group>
+                                        
+                                        <!-- Fill in the Blank Answer -->
+                                        <group string="Correct Answer" invisible="question_type != 'fill_blank'">
+                                            <field name="correct_answer_text" nolabel="1" placeholder="Enter the correct answer"/>
+                                        </group>
+                                        
+                                        <!-- Essay Model Answer -->
+                                        <group string="Model Answer (for instructor reference)" invisible="question_type != 'essay'">
+                                            <field name="correct_answer_text" nolabel="1" widget="html"/>
+                                        </group>
+                                        
+                                        <group string="Explanation (Optional)">
+                                            <field name="explanation" nolabel="1" widget="html" placeholder="Shown after answering..."/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        
+                        <page string="Description" groups="cloud_lms.group_lms_instructor">
+                            <field name="description" widget="html"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Quiz Kanban View -->
+    <record id="view_lms_quiz_kanban" model="ir.ui.view">
+        <field name="name">lms.quiz.kanban</field>
+        <field name="model">lms.quiz</field>
+        <field name="arch" type="xml">
+            <kanban string="Quizzes" default_group_by="state">
+                <field name="name"/>
+                <field name="lesson_id"/>
+                <field name="question_count"/>
+                <field name="passing_score"/>
+                <field name="attempt_count"/>
+                <field name="avg_score"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                                <span class="badge badge-pill">
+                                    <i class="fa fa-question-circle"/> <field name="question_count"/> Q
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="lesson_id"/>
+                                <div>
+                                    Pass: <field name="passing_score"/>% | 
+                                    Avg: <field name="avg_score" widget="integer"/>%
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="badge badge-secondary">
+                                        <field name="attempt_count"/> attempts
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state" widget="label_selection" 
+                                           options="{'classes': {'draft': 'default', 'published': 'success', 'archived': 'danger'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <!-- Quiz Search View -->
+    <record id="view_lms_quiz_search" model="ir.ui.view">
+        <field name="name">lms.quiz.search</field>
+        <field name="model">lms.quiz</field>
+        <field name="arch" type="xml">
+            <search string="Search Quizzes">
+                <field name="name"/>
+                <field name="lesson_id"/>
+                <field name="course_id"/>
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Published" name="published" domain="[('state','=','published')]"/>
+                <filter string="Archived" name="archived" domain="[('state','=','archived')]"/>
+                <separator/>
+                <filter string="Has Time Limit" name="timed" domain="[('time_limit','>',0)]"/>
+                <filter string="Unlimited Attempts" name="unlimited" domain="[('max_attempts','=',0)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Lesson" name="group_lesson" context="{'group_by':'lesson_id'}"/>
+                    <filter string="Course" name="group_course" context="{'group_by':'course_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Quiz Action -->
+    <record id="action_lms_quiz" model="ir.actions.act_window">
+        <field name="name">Quizzes</field>
+        <field name="res_model">lms.quiz</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_published': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first quiz
+            </p>
+            <p>
+                Quizzes allow you to assess student understanding. Create multiple choice, 
+                true/false, fill-in-the-blank, and essay questions.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Menu Item -->
+    <menuitem id="menu_lms_quiz"
+              name="Quizzes"
+              parent="menu_lms_courses"
+              action="action_lms_quiz"
+              sequence="40"
+              groups="cloud_lms.group_lms_student"/>
+    
+</odoo>

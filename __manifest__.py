@@ -47,6 +47,8 @@
         'views/lesson_view.xml',
         'views/enrollment_view.xml',
         'views/lesson_progress_view.xml',
+        'views/quiz_view.xml',
+        'views/quiz_attempt_view.xml',
         'views/menu.xml',
     ],
     'demo': [
@@ -57,6 +59,7 @@
         'demo/demo_chapters_lessons.xml', # Chapters and Lessons
         'demo/demo_enrollments.xml',      # Student enrollments
         'demo/demo_lesson_progress.xml',  # Lesson progress tracking
+        'demo/demo_quizzes.xml',          # Quiz & Assessment data
     ],
     'assets': {
         # Frontend assets (CSS, JS)
