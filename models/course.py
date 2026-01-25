@@ -250,6 +250,7 @@ class LmsCourse(models.Model):
     # ========== METADATA ==========
     sequence = fields.Integer(string='Sequence', default=10)
     active = fields.Boolean(string='Active', default=True)
+    color = fields.Integer(string='Color Index', default=0, help='Color for Kanban view')
 
     # ========== COMPUTED METHODS ==========
 
@@ -371,3 +372,48 @@ class LmsCourse(models.Model):
         for course in self:
             course.write({'state': 'archived', 'active': False})
             course.message_post(body=_('Course archived!'))
+
+    # ========== SMART BUTTON ACTIONS (Phase 5) ==========
+
+    def action_view_chapters(self):
+        """Smart button action to view course chapters."""
+        self.ensure_one()
+        return {
+            'name': _('Chapters'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.chapter',
+            'view_mode': 'tree,form',
+            'domain': [('course_id', '=', self.id)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
+
+    def action_view_lessons(self):
+        """Smart button action to view all lessons in course."""
+        self.ensure_one()
+        # Get all lessons from all chapters
+        lesson_ids = self.mapped('chapter_ids.lesson_ids').ids
+        return {
+            'name': _('Lessons'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.lesson',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', lesson_ids)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
+
+    # TODO: Uncomment when lms.enrollment model is created in Phase 6
+    # def action_view_enrollments(self):
+    #     """Smart button action to view course enrollments."""
+    #     self.ensure_one()
+    #     return {
+    #         'name': _('Enrollments'),
+    #         'type': 'ir.actions.act_window',
+    #         'res_model': 'lms.enrollment',
+    #         'view_mode': 'tree,form,kanban',
+    #         'domain': [('course_id', '=', self.id)],
+    #         'context': {'default_course_id': self.id},
+    #         'target': 'current',
+    #     }
+
