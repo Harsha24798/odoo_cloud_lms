@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- ================================================================= -->
+        <!-- Lesson Progress Demo Data (Phase 7) - Simplified (3 Enrollments) -->
+        <!-- ================================================================= -->
+        
+        <!-- Student's Python Course Progress (In Progress - 3 lessons) -->
+        
+        <!-- Chapter 1: Getting Started - All Complete -->
+        <record id="progress_student_python_intro" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_student_python"/>
+            <field name="lesson_id" ref="lesson_python_intro"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=14))"/>
+            <field name="time_spent">18</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=14))"/>
+            <field name="student_notes"><![CDATA[Great introduction! Excited to start learning Python.]]></field>
+        </record>
+
+        <record id="progress_student_python_install" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_student_python"/>
+            <field name="lesson_id" ref="lesson_python_install"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=14))"/>
+            <field name="time_spent">22</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=14))"/>
+        </record>
+
+        <record id="progress_student_python_variables" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_student_python"/>
+            <field name="lesson_id" ref="lesson_python_variables"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=13))"/>
+            <field name="time_spent">30</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=13))"/>
+            <field name="student_notes"><![CDATA[Need to practice type conversion more. Good examples provided.]]></field>
+        </record>
+
+        <record id="progress_student_python_operators" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_student_python"/>
+            <field name="lesson_id" ref="lesson_python_operators"/>
+            <field name="is_completed" eval="False"/>
+            <field name="time_spent">15</field>
+            <field name="completion_percentage">60</field>
+            <field name="video_position">540</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=2))"/>
+            <field name="is_bookmarked" eval="True"/>
+            <field name="student_notes"><![CDATA[Learning about Python operators. Will continue tomorrow.]]></field>
+        </record>
+
+        <!-- Manager's Introduction to Programming (Completed - 3 lessons) -->
+        
+        <record id="progress_manager_intro_lesson1" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_manager_intro"/>
+            <field name="lesson_id" ref="lesson_free_what_is_programming"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=80))"/>
+            <field name="time_spent">18</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=80))"/>
+        </record>
+
+        <record id="progress_manager_intro_lesson2" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_manager_intro"/>
+            <field name="lesson_id" ref="lesson_free_choose_language"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=78))"/>
+            <field name="time_spent">22</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=78))"/>
+        </record>
+
+        <record id="progress_manager_intro_lesson3" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_manager_intro"/>
+            <field name="lesson_id" ref="lesson_free_how_computers_work"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=75))"/>
+            <field name="time_spent">20</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=75))"/>
+        </record>
+
+        <record id="progress_manager_intro_lesson3" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_manager_intro"/>
+            <field name="lesson_id" ref="lesson_free_how_computers_work"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=75))"/>
+            <field name="time_spent">20</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=75))"/>
+            <field name="student_notes"><![CDATA[Great course! Really helped me understand programming fundamentals.]]></field>
+            <field name="is_bookmarked" eval="True"/>
+        </record>
+
+        <!-- Instructor's Digital Marketing (Completed - 3 lessons) -->
+        
+        <record id="progress_instructor_marketing_lesson1" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_instructor_marketing"/>
+            <field name="lesson_id" ref="lesson_marketing_overview"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=55))"/>
+            <field name="time_spent">22</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=55))"/>
+        </record>
+
+        <record id="progress_instructor_marketing_lesson2" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_instructor_marketing"/>
+            <field name="lesson_id" ref="lesson_seo_basics"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=50))"/>
+            <field name="time_spent">38</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=50))"/>
+            <field name="is_bookmarked" eval="True"/>
+            <field name="student_notes"><![CDATA[Excellent SEO strategies! Applied to my blog immediately.]]></field>
+        </record>
+
+        <record id="progress_instructor_marketing_lesson3" model="lms.lesson.progress">
+            <field name="enrollment_id" ref="enrollment_instructor_marketing"/>
+            <field name="lesson_id" ref="lesson_keyword_research"/>
+            <field name="is_completed" eval="True"/>
+            <field name="completion_date" eval="(DateTime.now() - timedelta(days=45))"/>
+            <field name="time_spent">42</field>
+            <field name="completion_percentage">100</field>
+            <field name="last_accessed" eval="(DateTime.now() - timedelta(days=45))"/>
+            <field name="student_notes"><![CDATA[Excellent course! Learned a lot about digital marketing strategies.]]></field>
+            <field name="is_bookmarked" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

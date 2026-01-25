@@ -56,6 +56,7 @@
         'demo/demo_courses.xml',          # Course records
         'demo/demo_chapters_lessons.xml', # Chapters and Lessons
         'demo/demo_enrollments.xml',      # Student enrollments
+        'demo/demo_lesson_progress.xml',  # Lesson progress tracking
     ],
     'assets': {
         # Frontend assets (CSS, JS)
