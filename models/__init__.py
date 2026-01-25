@@ -8,3 +8,4 @@ from . import course_tag
 from . import chapter
 from . import lesson
 from . import enrollment
+from . import lesson_progress

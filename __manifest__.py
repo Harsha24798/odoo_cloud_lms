@@ -46,6 +46,7 @@
         'views/chapter_view.xml',
         'views/lesson_view.xml',
         'views/enrollment_view.xml',
+        'views/lesson_progress_view.xml',
         'views/menu.xml',
     ],
     'demo': [

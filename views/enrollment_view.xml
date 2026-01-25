@@ -81,17 +81,18 @@
                     </group>
 
                     <notebook>
-                        <!-- TODO: Uncomment in Phase 7 -->
-                        <!-- <page string="Lesson Progress" name="lesson_progress">
+                        <page string="Lesson Progress" name="lesson_progress">
                             <field name="lesson_progress_ids">
                                 <tree>
-                                    <field name="lesson_id"/>
+                                    <field name="lesson_name"/>
+                                    <field name="chapter_id"/>
                                     <field name="is_completed" widget="boolean_toggle"/>
                                     <field name="completion_date"/>
                                     <field name="time_spent" widget="float_time"/>
+                                    <field name="last_accessed"/>
                                 </tree>
                             </field>
-                        </page> -->
+                        </page>
                         <page string="Certificate" name="certificate" invisible="state != 'completed' or not has_certificate">
                             <group>
                                 <field name="certificate_id"/>

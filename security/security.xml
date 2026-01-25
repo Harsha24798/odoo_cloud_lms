@@ -195,5 +195,39 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- Lesson Progress Record Rules (Phase 7) -->
+
+        <!-- Students: Only their own progress -->
+        <record id="lms_lesson_progress_student_rule" model="ir.rule">
+            <field name="name">Student: Own Lesson Progress Only</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Progress for their course students -->
+        <record id="lms_lesson_progress_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Progress for Own Course Students</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[('course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Managers: All lesson progress -->
+        <record id="lms_lesson_progress_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Lesson Progress</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
     </data>
 </odoo>

@@ -112,13 +112,12 @@ class LmsEnrollment(models.Model):
         store=True
     )
 
-    # TODO: Uncomment in Phase 7 when lms.lesson.progress model is created
-    # lesson_progress_ids = fields.One2many(
-    #     'lms.lesson.progress',
-    #     'enrollment_id',
-    #     string='Lesson Progress',
-    #     help='Individual lesson completion tracking'
-    # )
+    lesson_progress_ids = fields.One2many(
+        'lms.lesson.progress',
+        'enrollment_id',
+        string='Lesson Progress',
+        help='Individual lesson completion tracking'
+    )
 
     # ========== PAYMENT & PRICING ==========
     price_paid = fields.Monetary(
@@ -183,14 +182,23 @@ class LmsEnrollment(models.Model):
         for enrollment in self:
             enrollment.display_name = f"{enrollment.student_name} - {enrollment.course_name}"
 
-    @api.depends('total_lessons')
+    @api.depends('lesson_progress_ids.is_completed', 'total_lessons')
     def _compute_progress(self):
         """Calculate course completion progress based on completed lessons."""
         for enrollment in self:
-            # TODO: Implement in Phase 7 with lesson progress tracking
-            # For now, default to 0
-            enrollment.lessons_completed = 0
-            enrollment.progress_percentage = 0.0
+            completed_count = len(enrollment.lesson_progress_ids.filtered('is_completed'))
+            total = enrollment.total_lessons
+            
+            enrollment.lessons_completed = completed_count
+            
+            if total > 0:
+                enrollment.progress_percentage = (completed_count / total) * 100
+            else:
+                enrollment.progress_percentage = 0.0
+
+            # Auto-complete enrollment when all lessons done
+            if enrollment.progress_percentage == 100.0 and enrollment.state == 'in_progress':
+                enrollment.action_complete()
 
     @api.depends('certificate_id')
     def _compute_has_certificate(self):
