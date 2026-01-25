@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ====================================== -->
+        <!--     COURSE 1: PYTHON PROGRAMMING       -->
+        <!-- ====================================== -->
+        <record id="course_python_beginners" model="lms.course">
+            <field name="name">Complete Python Programming Bootcamp 2026</field>
+            <field name="category_id" ref="category_programming"/>
+            <field name="tag_ids" eval="[(6, 0, [ref('tag_beginner'), ref('tag_bestseller'), ref('tag_certification'), ref('tag_hands_on')])]"/>
+            <field name="level">beginner</field>
+            <field name="language">en_US</field>
+            <field name="duration_hours">40</field>
+            <field name="state">published</field>
+            <field name="is_published" eval="True"/>
+            <field name="short_description">Master Python from scratch with 100+ coding exercises, 10 real-world projects, and lifetime access to our exclusive community</field>
+            <field name="description"><![CDATA[
+                <div class="course-description">
+                    <h2>🐍 Become a Python Developer in 2026</h2>
+                    <p class="lead">Join over 50,000 students who have launched their programming careers with this comprehensive, project-based Python course.</p>
+                    
+                    <h3>💡 What You'll Learn</h3>
+                    <ul>
+                        <li>✅ <strong>Python Fundamentals:</strong> Variables, data types, operators, and control flow</li>
+                        <li>✅ <strong>Object-Oriented Programming:</strong> Classes, inheritance, polymorphism, and design patterns</li>
+                        <li>✅ <strong>File Handling &amp; APIs:</strong> Read/write files, work with JSON, consume REST APIs</li>
+                        <li>✅ <strong>Data Structures:</strong> Lists, dictionaries, sets, tuples, and advanced collections</li>
+                        <li>✅ <strong>Web Development:</strong> Flask framework, templates, forms, and database integration</li>
+                        <li>✅ <strong>Data Analysis:</strong> Pandas, NumPy, and data visualization with Matplotlib</li>
+                        <li>✅ <strong>Testing &amp; Debugging:</strong> Unit tests, pytest, debugging techniques</li>
+                    </ul>
+                    
+                    <h3>🎯 Real-World Projects</h3>
+                    <ol>
+                        <li><strong>Task Manager CLI:</strong> Command-line task management application</li>
+                        <li><strong>Weather Dashboard:</strong> Fetch and display real-time weather data</li>
+                        <li><strong>Blog Platform:</strong> Full-featured blog with Flask and SQLite</li>
+                        <li><strong>Data Analysis Tool:</strong> Analyze CSV files and create visualizations</li>
+                        <li><strong>Portfolio Website:</strong> Deploy your Python projects online</li>
+                    </ol>
+                    
+                    <h3>📚 Course Content</h3>
+                    <p><strong>40 hours of video content • 150+ lectures • 100+ coding exercises</strong></p>
+                    
+                    <h3>✨ What Makes This Course Special</h3>
+                    <ul>
+                        <li>🎥 <strong>Updated for 2026:</strong> Includes Python 3.12+ features</li>
+                        <li>💻 <strong>Code Along:</strong> Every lesson includes downloadable source code</li>
+                        <li>🏆 <strong>Certificate:</strong> Official completion certificate</li>
+                        <li>👥 <strong>Community:</strong> Access to exclusive Discord community</li>
+                        <li>🔄 <strong>Lifetime Updates:</strong> Free access to all future course updates</li>
+                    </ul>
+                    
+                    <h3>🎓 Requirements</h3>
+                    <ul>
+                        <li>No programming experience required - we start from the basics!</li>
+                        <li>A computer (Windows, Mac, or Linux)</li>
+                        <li>Enthusiasm to learn and build projects</li>
+                    </ul>
+                    
+                    <h3>👨‍💼 Who This Course Is For</h3>
+                    <ul>
+                        <li>Complete beginners who want to learn programming</li>
+                        <li>Career switchers moving into tech</li>
+                        <li>Students preparing for CS degrees</li>
+                        <li>Professionals adding Python to their skillset</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ====================================== -->
+        <!--   COURSE 2: FULL-STACK WEB DEV         -->
+        <!-- ====================================== -->
+        <record id="course_web_development" model="lms.course">
+            <field name="name">Full-Stack Web Development Masterclass</field>
+            <field name="category_id" ref="category_web_development"/>
+            <field name="tag_ids" eval="[(6, 0, [ref('tag_intermediate'), ref('tag_bestseller'), ref('tag_certification'), ref('tag_updated_2026'), ref('tag_hands_on')])]"/>
+            <field name="level">intermediate</field>
+            <field name="language">en_US</field>
+            <field name="duration_hours">60</field>
+            <field name="state">published</field>
+            <field name="is_published" eval="True"/>
+            <field name="short_description">Build modern web applications with React, Node.js, MongoDB, and deploy to AWS. Includes 8 portfolio-worthy projects!</field>
+            <field name="description"><![CDATA[
+                <div class="course-description">
+                    <h2>🚀 Master Full-Stack Development in 2026</h2>
+                    <p class="lead">Learn to build complete, production-ready web applications from frontend to backend to deployment.</p>
+                    
+                    <h3>💼 Tech Stack You'll Master</h3>
+                    <div class="tech-stack">
+                        <p><strong>Frontend:</strong> HTML5, CSS3, JavaScript ES2024, React 18, Redux, Tailwind CSS</p>
+                        <p><strong>Backend:</strong> Node.js, Express.js, RESTful APIs, GraphQL</p>
+                        <p><strong>Database:</strong> MongoDB, Mongoose, Redis</p>
+                        <p><strong>DevOps:</strong> Git, Docker, AWS, CI/CD pipelines</p>
+                        <p><strong>Tools:</strong> VS Code, Postman, Chrome DevTools</p>
+                    </div>
+                    
+                    <h3>🏗️ Projects You'll Build</h3>
+                    <ol>
+                        <li><strong>E-Commerce Store:</strong> Full shopping cart, payment integration, admin panel</li>
+                        <li><strong>Social Media App:</strong> Real-time posts, comments, likes, user profiles</li>
+                        <li><strong>Task Management:</strong> Drag-and-drop boards like Trello</li>
+                        <li><strong>Video Streaming:</strong> Upload, stream, and share videos</li>
+                        <li><strong>Job Board:</strong> Post jobs, apply, search with filters</li>
+                        <li><strong>Real-Time Chat:</strong> WebSocket-based messaging app</li>
+                        <li><strong>Blog CMS:</strong> Content management with markdown editor</li>
+                        <li><strong>Portfolio:</strong> Showcase all your projects professionally</li>
+                    </ol>
+                    
+                    <h3>📊 Course Stats</h3>
+                    <p><strong>60 hours • 200+ lectures • 8 major projects • 50+ coding challenges</strong></p>
+                    
+                    <h3>🎯 Learning Outcomes</h3>
+                    <ul>
+                        <li>Build responsive, mobile-first web applications</li>
+                        <li>Create RESTful and GraphQL APIs</li>
+                        <li>Implement user authentication and authorization</li>
+                        <li>Integrate payment gateways (Stripe, PayPal)</li>
+                        <li>Deploy applications to AWS/Heroku/Vercel</li>
+                        <li>Write clean, maintainable, tested code</li>
+                        <li>Use Git for version control and collaboration</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ====================================== -->
+        <!--    COURSE 3: DIGITAL MARKETING         -->
+        <!-- ====================================== -->
+        <record id="course_digital_marketing" model="lms.course">
+            <field name="name">Digital Marketing Mastery 2026</field>
+            <field name="category_id" ref="category_marketing"/>
+            <field name="tag_ids" eval="[(6, 0, [ref('tag_beginner'), ref('tag_new'), ref('tag_updated_2026'), ref('tag_certification')])]"/>
+            <field name="level">beginner</field>
+            <field name="language">en_US</field>
+            <field name="duration_hours">30</field>
+            <field name="state">published</field>
+            <field name="is_published" eval="True"/>
+            <field name="short_description">Master SEO, social media marketing, Google Ads, email marketing, and analytics. Grow your business or start your marketing career!</field>
+            <field name="description"><![CDATA[
+                <div class="course-description">
+                    <h2>📈 Become a Digital Marketing Expert</h2>
+                    <p class="lead">Learn the complete digital marketing ecosystem from SEO to social media to paid advertising.</p>
+                    
+                    <h3>📚 What's Covered</h3>
+                    <ul>
+                        <li><strong>SEO (Search Engine Optimization):</strong> Keyword research, on-page/off-page SEO, technical SEO</li>
+                        <li><strong>Content Marketing:</strong> Blog writing, video marketing, storytelling</li>
+                        <li><strong>Social Media Marketing:</strong> Facebook, Instagram, LinkedIn, TikTok, Twitter strategies</li>
+                        <li><strong>Email Marketing:</strong> List building, automation, copywriting, A/B testing</li>
+                        <li><strong>PPC Advertising:</strong> Google Ads, Facebook Ads, remarketing campaigns</li>
+                        <li><strong>Analytics:</strong> Google Analytics 4, conversion tracking, reporting</li>
+                        <li><strong>Marketing Automation:</strong> Tools and workflows to save time</li>
+                    </ul>
+                    
+                    <h3>💼 Career Opportunities</h3>
+                    <ul>
+                        <li>Digital Marketing Manager</li>
+                        <li>SEO Specialist</li>
+                        <li>Social Media Manager</li>
+                        <li>Content Marketing Strategist</li>
+                        <li>PPC/SEM Specialist</li>
+                        <li>Marketing Consultant/Freelancer</li>
+                    </ul>
+                    
+                    <p><strong>30 hours • 120 lectures • 5 real campaigns • Industry certification</strong></p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ====================================== -->
+        <!--      COURSE 4: UI/UX DESIGN            -->
+        <!-- ====================================== -->
+        <record id="course_ui_ux_design" model="lms.course">
+            <field name="name">UI/UX Design Complete Course - Figma to Prototype</field>
+            <field name="category_id" ref="category_ui_ux"/>
+            <field name="tag_ids" eval="[(6, 0, [ref('tag_beginner'), ref('tag_certification'), ref('tag_hands_on'), ref('tag_featured')])]"/>
+            <field name="level">beginner</field>
+            <field name="language">en_US</field>
+            <field name="duration_hours">35</field>
+            <field name="state">published</field>
+            <field name="is_published" eval="True"/>
+            <field name="short_description">Design stunning user experiences with Figma, design thinking, user research, and prototyping. Build a professional portfolio!</field>
+            <field name="description"><![CDATA[
+                <div class="course-description">
+                    <h2>🎨 Master UI/UX Design with Figma</h2>
+                    <p class="lead">Learn to create beautiful, user-friendly designs that convert and delight users.</p>
+                    
+                    <h3>🎯 Skills You'll Develop</h3>
+                    <ul>
+                        <li><strong>Design Thinking:</strong> Empathize, define, ideate, prototype, test</li>
+                        <li><strong>User Research:</strong> Interviews, surveys, personas, journey mapping</li>
+                        <li><strong>Information Architecture:</strong> Sitemaps, user flows, wireframes</li>
+                        <li><strong>Visual Design:</strong> Color theory, typography, layout, hierarchy</li>
+                        <li><strong>Prototyping:</strong> Interactive prototypes and animations</li>
+                        <li><strong>Usability Testing:</strong> Testing methods, analyzing feedback</li>
+                        <li><strong>Design Systems:</strong> Creating reusable components and styles</li>
+                    </ul>
+                    
+                    <h3>📱 Projects You'll Design</h3>
+                    <ol>
+                        <li><strong>Mobile Banking App:</strong> Complete iOS/Android app design</li>
+                        <li><strong>E-Commerce Website:</strong> Desktop and mobile responsive design</li>
+                        <li><strong>SaaS Dashboard:</strong> Complex data visualization and admin panels</li>
+                        <li><strong>Social Media App:</strong> Modern social platform interface</li>
+                        <li><strong>Portfolio Website:</strong> Showcase your design work professionally</li>
+                    </ol>
+                    
+                    <h3>💼 Career Path</h3>
+                    <p>This course prepares you for roles like UI Designer, UX Designer, Product Designer, Visual Designer, and Interaction Designer.</p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ====================================== -->
+        <!--   COURSE 5: FREE INTRO COURSE          -->
+        <!-- ====================================== -->
+        <record id="course_intro_programming" model="lms.course">
+            <field name="name">Introduction to Programming - Free Crash Course</field>
+            <field name="category_id" ref="category_programming"/>
+            <field name="tag_ids" eval="[(6, 0, [ref('tag_beginner'), ref('tag_free'), ref('tag_new'), ref('tag_featured')])]"/>
+            <field name="level">beginner</field>
+            <field name="language">en_US</field>
+            <field name="duration_hours">10</field>
+            <field name="state">published</field>
+            <field name="is_published" eval="True"/>
+            <field name="short_description">Start your coding journey! Learn programming fundamentals, problem-solving, and discover which programming language is right for you - 100% FREE!</field>
+            <field name="description"><![CDATA[
+                <div class="course-description">
+                    <h2>👋 Welcome to the World of Programming!</h2>
+                    <p class="lead">This FREE course is your gateway to the exciting world of coding. No experience needed!</p>
+                    
+                    <h3>🎯 What You'll Learn</h3>
+                    <ul>
+                        <li>✅ What is programming and why learn it?</li>
+                        <li>✅ How computers think and process information</li>
+                        <li>✅ Programming logic and problem-solving</li>
+                        <li>✅ Variables, data types, and operators</li>
+                        <li>✅ Control flow (if/else, loops)</li>
+                        <li>✅ Functions and code organization</li>
+                        <li>✅ Choosing your first programming language</li>
+                        <li>✅ Career paths in programming</li>
+                    </ul>
+                    
+                    <h3>🌟 Why This Course?</h3>
+                    <ul>
+                        <li>🎁 <strong>Completely FREE</strong> - No credit card required</li>
+                        <li>👶 <strong>Beginner-friendly</strong> - Start from absolute zero</li>
+                        <li>⚡ <strong>Quick Start</strong> - 10 hours to launch your career</li>
+                        <li>🎓 <strong>Expert Instruction</strong> - Learn from industry professionals</li>
+                        <li>🌍 <strong>Join 100,000+ students</strong> worldwide</li>
+                    </ul>
+                    
+                    <h3>💼 Career Opportunities</h3>
+                    <p>Programming is one of the highest-paying and fastest-growing careers:</p>
+                    <ul>
+                        <li><strong>Average Salary:</strong> $70k - $150k/year</li>
+                        <li><strong>Job Growth:</strong> 25% over next 10 years</li>
+                        <li><strong>Remote Work:</strong> Work from anywhere in the world</li>
+                        <li><strong>Job Security:</strong> Always in demand</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+
+    </data>
+</odoo>

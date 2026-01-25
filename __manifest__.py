@@ -47,8 +47,11 @@
         'views/menu.xml',
     ],
     'demo': [
-        # Demo data for testing
-        # 'demo/demo_data.xml',
+        # Demo data for testing and demonstration
+        'demo/demo_users.xml',            # Users with LMS roles
+        'demo/demo_categories.xml',      # Categories and Tags
+        'demo/demo_courses.xml',          # Course records
+        'demo/demo_chapters_lessons.xml', # Chapters and Lessons
     ],
     'assets': {
         # Frontend assets (CSS, JS)

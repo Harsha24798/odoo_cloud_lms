@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ================================================================= -->
+        <!--           PYTHON COURSE - CHAPTERS & LESSONS                      -->
+        <!-- ================================================================= -->
+
+        <!-- Chapter 1: Python Basics -->
+        <record id="chapter_python_basics" model="lms.chapter">
+            <field name="name">Getting Started with Python</field>
+            <field name="course_id" ref="course_python_beginners"/>
+            <field name="sequence">10</field>
+            <field name="description"><![CDATA[
+                <p>Learn the fundamentals of Python programming including installation, setup, variables, and basic syntax. Perfect for absolute beginners!</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_intro" model="lms.lesson">
+            <field name="name">Welcome to Python Programming</field>
+            <field name="chapter_id" ref="chapter_python_basics"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=rfscVS0vtbw</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">15</field>
+            <field name="is_preview" eval="True"/>
+            <field name="description"><![CDATA[
+                <p>Introduction to the course, what you'll learn, and how to get the most out of this bootcamp.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_install" model="lms.lesson">
+            <field name="name">Installing Python &amp; Setting Up Your IDE</field>
+            <field name="chapter_id" ref="chapter_python_basics"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=yivyZCKSI3U</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">20</field>
+            <field name="is_preview" eval="True"/>
+            <field name="description"><![CDATA[
+                <p>Step-by-step installation of Python and VS Code on Windows, Mac, and Linux.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_variables" model="lms.lesson">
+            <field name="name">Variables and Data Types</field>
+            <field name="chapter_id" ref="chapter_python_basics"/>
+            <field name="sequence">30</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">25</field>
+            <field name="content_html"><![CDATA[
+                <h2>Python Variables and Data Types</h2>
+                <p>In Python, variables are containers for storing data values. Python is dynamically typed, meaning you don't need to declare variable types.</p>
+                
+                <h3>Creating Variables</h3>
+                <pre><code>name = "Alice"
+age = 25
+height = 5.8
+is_student = True
+</code></pre>
+                
+                <h3>Built-in Data Types</h3>
+                <ul>
+                    <li><strong>String (str):</strong> Text data - <code>"Hello World"</code></li>
+                    <li><strong>Integer (int):</strong> Whole numbers - <code>42</code></li>
+                    <li><strong>Float:</strong> Decimal numbers - <code>3.14159</code></li>
+                    <li><strong>Boolean (bool):</strong> <code>True</code> or <code>False</code></li>
+                    <li><strong>List:</strong> Ordered collection - <code>[1, 2, 3, 4, 5]</code></li>
+                    <li><strong>Tuple:</strong> Immutable list - <code>(1, 2, 3)</code></li>
+                    <li><strong>Dictionary:</strong> Key-value pairs - <code>{"name": "Alice", "age": 25}</code></li>
+                    <li><strong>Set:</strong> Unique values - <code>{1, 2, 3}</code></li>
+                </ul>
+                
+                <h3>Type Conversion</h3>
+                <pre><code>num_str = "100"
+num_int = int(num_str)  # Convert to integer
+num_float = float(num_str)  # Convert to float
+</code></pre>
+                
+                <h3>Practice Exercise</h3>
+                <p>Create variables for: your name, age, favorite number (float), and whether you like Python (boolean). Print all variables with descriptive labels.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_operators" model="lms.lesson">
+            <field name="name">Operators and Expressions</field>
+            <field name="chapter_id" ref="chapter_python_basics"/>
+            <field name="sequence">40</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=v5MR5JnKcZI</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">30</field>
+        </record>
+
+        <!-- Chapter 2: Control Flow -->
+        <record id="chapter_python_control" model="lms.chapter">
+            <field name="name">Control Flow &amp; Decision Making</field>
+            <field name="course_id" ref="course_python_beginners"/>
+            <field name="sequence">20</field>
+            <field name="description"><![CDATA[
+                <p>Master if statements, loops, and control flow to make your programs dynamic and intelligent.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_if_else" model="lms.lesson">
+            <field name="name">If-Else Statements &amp; Conditionals</field>
+            <field name="chapter_id" ref="chapter_python_control"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=AWek49wXGzI</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">30</field>
+        </record>
+
+        <record id="lesson_python_loops" model="lms.lesson">
+            <field name="name">For and While Loops</field>
+            <field name="chapter_id" ref="chapter_python_control"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=94UHCEmprCY</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">35</field>
+        </record>
+
+        <!-- Chapter 3: Functions -->
+        <record id="chapter_python_functions" model="lms.chapter">
+            <field name="name">Functions &amp; Code Reusability</field>
+            <field name="course_id" ref="course_python_beginners"/>
+            <field name="sequence">30</field>
+            <field name="description"><![CDATA[
+                <p>Learn to write clean, reusable code with functions, parameters, and return values.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_python_functions_basics" model="lms.lesson">
+            <field name="name">Creating and Calling Functions</field>
+            <field name="chapter_id" ref="chapter_python_functions"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=9Os0o3wzS_I</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">40</field>
+        </record>
+
+        <!-- ================================================================= -->
+        <!--         WEB DEVELOPMENT COURSE - CHAPTERS & LESSONS               -->
+        <!-- ================================================================= -->
+
+        <!-- Chapter 1: HTML & CSS -->
+        <record id="chapter_html_css" model="lms.chapter">
+            <field name="name">HTML &amp; CSS Fundamentals</field>
+            <field name="course_id" ref="course_web_development"/>
+            <field name="sequence">10</field>
+            <field name="description"><![CDATA[
+                <p>Build the foundation of web development with HTML structure and CSS styling.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_html_basics" model="lms.lesson">
+            <field name="name">HTML Structure and Elements</field>
+            <field name="chapter_id" ref="chapter_html_css"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=qz0aGYrrlhU</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">40</field>
+            <field name="is_preview" eval="True"/>
+        </record>
+
+        <record id="lesson_css_styling" model="lms.lesson">
+            <field name="name">CSS Styling and Layout</field>
+            <field name="chapter_id" ref="chapter_html_css"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=1Rs2ND1ryYc</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">45</field>
+        </record>
+
+        <record id="lesson_responsive_design" model="lms.lesson">
+            <field name="name">Responsive Web Design with Flexbox &amp; Grid</field>
+            <field name="chapter_id" ref="chapter_html_css"/>
+            <field name="sequence">30</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">35</field>
+            <field name="content_html"><![CDATA[
+                <h2>Mastering Responsive Design</h2>
+                <p>Modern websites must work perfectly on all devices - phones, tablets, and desktops. Learn the powerful CSS layout techniques!</p>
+                
+                <h3>Flexbox - One-Dimensional Layouts</h3>
+                <p>Flexbox is perfect for aligning items in a single row or column.</p>
+                <pre><code>.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+</code></pre>
+                
+                <h3>CSS Grid - Two-Dimensional Layouts</h3>
+                <p>Grid allows you to create complex layouts with rows and columns.</p>
+                <pre><code>.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+</code></pre>
+                
+                <h3>Media Queries - Responsive Breakpoints</h3>
+                <pre><code>/* Mobile First Approach */
+.container { padding: 10px; }
+
+/* Tablet */
+@media (min-width: 768px) {
+    .container { padding: 20px; }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+    .container { padding: 40px; }
+}
+</code></pre>
+                
+                <h3>Project: Build a Responsive Portfolio</h3>
+                <p>Apply these concepts to create a fully responsive personal portfolio website!</p>
+            ]]></field>
+        </record>
+
+        <!-- Chapter 2: JavaScript -->
+        <record id="chapter_javascript" model="lms.chapter">
+            <field name="name">JavaScript Programming</field>
+            <field name="course_id" ref="course_web_development"/>
+            <field name="sequence">20</field>
+            <field name="description"><![CDATA[
+                <p>Add interactivity to your websites with modern JavaScript ES2024.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_js_basics" model="lms.lesson">
+            <field name="name">JavaScript Fundamentals</field>
+            <field name="chapter_id" ref="chapter_javascript"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=W6NZfCO5SIk</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">50</field>
+        </record>
+
+        <!-- Chapter 3: React -->
+        <record id="chapter_react" model="lms.chapter">
+            <field name="name">React - Modern Frontend Framework</field>
+            <field name="course_id" ref="course_web_development"/>
+            <field name="sequence">30</field>
+            <field name="description"><![CDATA[
+                <p>Build dynamic, interactive user interfaces with React 18 and hooks.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_react_intro" model="lms.lesson">
+            <field name="name">Introduction to React and Components</field>
+            <field name="chapter_id" ref="chapter_react"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=Ke90Tje7VS0</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">55</field>
+        </record>
+
+        <!-- ================================================================= -->
+        <!--         DIGITAL MARKETING COURSE - CHAPTERS & LESSONS             -->
+        <!-- ================================================================= -->
+
+        <!-- Chapter 1: Marketing Intro -->
+        <record id="chapter_marketing_intro" model="lms.chapter">
+            <field name="name">Introduction to Digital Marketing</field>
+            <field name="course_id" ref="course_digital_marketing"/>
+            <field name="sequence">10</field>
+            <field name="description"><![CDATA[
+                <p>Understand the digital marketing landscape, channels, and strategies for 2026.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_marketing_overview" model="lms.lesson">
+            <field name="name">Digital Marketing Overview 2026</field>
+            <field name="chapter_id" ref="chapter_marketing_intro"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">20</field>
+            <field name="is_preview" eval="True"/>
+            <field name="content_html"><![CDATA[
+                <h2>What is Digital Marketing?</h2>
+                <p>Digital marketing encompasses all marketing efforts that use electronic devices or the internet. Businesses leverage digital channels to connect with customers.</p>
+                
+                <h3>🎯 Key Digital Marketing Channels</h3>
+                <ul>
+                    <li><strong>Search Engine Optimization (SEO):</strong> Rank higher on Google organically</li>
+                    <li><strong>Content Marketing:</strong> Blogs, videos, podcasts that provide value</li>
+                    <li><strong>Social Media Marketing:</strong> Facebook, Instagram, LinkedIn, TikTok, Twitter</li>
+                    <li><strong>Email Marketing:</strong> Direct communication with subscribers</li>
+                    <li><strong>Pay-Per-Click (PPC):</strong> Google Ads, Facebook Ads, display advertising</li>
+                    <li><strong>Affiliate Marketing:</strong> Earn commissions promoting others' products</li>
+                    <li><strong>Influencer Marketing:</strong> Partner with social media influencers</li>
+                </ul>
+                
+                <h3>💰 Why Digital Marketing?</h3>
+                <ol>
+                    <li><strong>Global Reach:</strong> Target billions of people worldwide</li>
+                    <li><strong>Cost-Effective:</strong> Better ROI than traditional marketing</li>
+                    <li><strong>Measurable:</strong> Track every click, view, and conversion</li>
+                    <li><strong>Targeted:</strong> Reach exactly your ideal customers</li>
+                    <li><strong>Flexible:</strong> Adjust campaigns in real-time</li>
+                </ol>
+                
+                <h3>📊 Marketing Funnel</h3>
+                <ul>
+                    <li><strong>Awareness:</strong> Make people aware of your brand</li>
+                    <li><strong>Interest:</strong> Generate interest in your products</li>
+                    <li><strong>Consideration:</strong> Help prospects evaluate options</li>
+                    <li><strong>Conversion:</strong> Turn prospects into customers</li>
+                    <li><strong>Loyalty:</strong> Retain customers and build advocates</li>
+                </ul>
+                
+                <h3>🚀 Getting Started</h3>
+                <p>In this course, you'll learn each channel in-depth with practical strategies you can implement immediately!</p>
+            ]]></field>
+        </record>
+
+        <!-- Chapter 2: SEO -->
+        <record id="chapter_seo" model="lms.chapter">
+            <field name="name">Search Engine Optimization (SEO)</field>
+            <field name="course_id" ref="course_digital_marketing"/>
+            <field name="sequence">20</field>
+            <field name="description"><![CDATA[
+                <p>Master SEO to rank #1 on Google and drive organic traffic to your website.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_seo_basics" model="lms.lesson">
+            <field name="name">SEO Fundamentals - How Google Works</field>
+            <field name="chapter_id" ref="chapter_seo"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=-B58GgsehKQ</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">35</field>
+        </record>
+
+        <record id="lesson_keyword_research" model="lms.lesson">
+            <field name="name">Keyword Research Masterclass</field>
+            <field name="chapter_id" ref="chapter_seo"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=hOnhD0giljU</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">40</field>
+        </record>
+
+        <!-- Chapter 3: Social Media -->
+        <record id="chapter_social_media" model="lms.chapter">
+            <field name="name">Social Media Marketing Strategy</field>
+            <field name="course_id" ref="course_digital_marketing"/>
+            <field name="sequence">30</field>
+            <field name="description"><![CDATA[
+                <p>Build engaged communities and drive sales through social media platforms.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_social_strategy" model="lms.lesson">
+            <field name="name">Creating Your Social Media Strategy</field>
+            <field name="chapter_id" ref="chapter_social_media"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=lkU1VyP9lTo</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">30</field>
+        </record>
+
+        <!-- ================================================================= -->
+        <!--           UI/UX DESIGN COURSE - CHAPTERS & LESSONS                -->
+        <!-- ================================================================= -->
+
+        <!-- Chapter 1: Design Thinking -->
+        <record id="chapter_design_thinking" model="lms.chapter">
+            <field name="name">Design Thinking Process</field>
+            <field name="course_id" ref="course_ui_ux_design"/>
+            <field name="sequence">10</field>
+            <field name="description"><![CDATA[
+                <p>Learn the design thinking methodology used by top designers at Apple, Google, and IDEO.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_design_intro" model="lms.lesson">
+            <field name="name">Introduction to UI/UX Design</field>
+            <field name="chapter_id" ref="chapter_design_thinking"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=c9Wg6Cb_YlU</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">25</field>
+            <field name="is_preview" eval="True"/>
+        </record>
+
+        <record id="lesson_user_research" model="lms.lesson">
+            <field name="name">User Research Methods</field>
+            <field name="chapter_id" ref="chapter_design_thinking"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">30</field>
+            <field name="content_html"><![CDATA[
+                <h2>User Research - Understanding Your Users</h2>
+                <p>Great design starts with understanding users' needs, behaviors, and pain points.</p>
+                
+                <h3>🔍 Research Methods</h3>
+                <ul>
+                    <li><strong>User Interviews:</strong> One-on-one conversations to understand motivations</li>
+                    <li><strong>Surveys:</strong> Collect quantitative data from many users</li>
+                    <li><strong>Usability Testing:</strong> Watch users interact with your design</li>
+                    <li><strong>A/B Testing:</strong> Compare two versions to see which performs better</li>
+                    <li><strong>Analytics Review:</strong> Analyze user behavior data</li>
+                    <li><strong>Competitive Analysis:</strong> Study competitor products</li>
+                </ul>
+                
+                <h3>👤 Creating User Personas</h3>
+                <p>A persona is a fictional character representing a user segment:</p>
+                <pre><code>Name: Sarah Johnson
+Age: 28
+Job: Marketing Manager
+Goals: Save time, increase productivity
+Frustrations: Complex interfaces, slow load times
+Tech Savvy: High
+</code></pre>
+                
+                <h3>🗺️ User Journey Mapping</h3>
+                <p>Map out the user's experience from start to finish:</p>
+                <ol>
+                    <li><strong>Awareness:</strong> How do they discover the product?</li>
+                    <li><strong>Consideration:</strong> What makes them interested?</li>
+                    <li><strong>Purchase/Signup:</strong> What's the onboarding experience?</li>
+                    <li><strong>Use:</strong> How do they accomplish their goals?</li>
+                    <li><strong>Loyalty:</strong> What makes them come back?</li>
+                </ol>
+                
+                <h3>✏️ Exercise</h3>
+                <p>Create a user persona for a fitness tracking app. Include demographics, goals, frustrations, and tech proficiency.</p>
+            ]]></field>
+        </record>
+
+        <!-- Chapter 2: Wireframing -->
+        <record id="chapter_wireframing" model="lms.chapter">
+            <field name="name">Wireframing &amp; Prototyping in Figma</field>
+            <field name="course_id" ref="course_ui_ux_design"/>
+            <field name="sequence">20</field>
+            <field name="description"><![CDATA[
+                <p>Transform ideas into visual designs with wireframes and interactive prototypes.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_figma_basics" model="lms.lesson">
+            <field name="name">Getting Started with Figma</field>
+            <field name="chapter_id" ref="chapter_wireframing"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=FTFaQWZBqQ8</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">40</field>
+        </record>
+
+        <record id="lesson_wireframes" model="lms.lesson">
+            <field name="name">Creating Low and High-Fidelity Wireframes</field>
+            <field name="chapter_id" ref="chapter_wireframing"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=qpH7-KFWZRI</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">45</field>
+        </record>
+
+        <!-- ================================================================= -->
+        <!--        FREE INTRO COURSE - CHAPTERS & LESSONS                     -->
+        <!-- ================================================================= -->
+
+        <!-- Chapter 1: Programming Basics -->
+        <record id="chapter_free_intro" model="lms.chapter">
+            <field name="name">Programming Fundamentals</field>
+            <field name="course_id" ref="course_intro_programming"/>
+            <field name="sequence">10</field>
+            <field name="description"><![CDATA[
+                <p>Learn what programming is, how computers think, and basic programming concepts.</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_free_what_is_programming" model="lms.lesson">
+            <field name="name">What is Programming?</field>
+            <field name="chapter_id" ref="chapter_free_intro"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">15</field>
+            <field name="is_preview" eval="True"/>
+            <field name="content_html"><![CDATA[
+                <h2>👋 Welcome to Programming!</h2>
+                <p>Programming is the process of creating a set of instructions that tell a computer how to perform a task. Think of it as teaching a computer to solve problems!</p>
+                
+                <h3>🤔 Why Learn Programming?</h3>
+                <ul>
+                    <li><strong>💰 High Salaries:</strong> Average developer salary: $80,000-$150,000/year</li>
+                    <li><strong>🌍 Work From Anywhere:</strong> Most programming jobs can be done remotely</li>
+                    <li><strong>🚀 Create Anything:</strong> Build apps, websites, games, AI, robots</li>
+                    <li><strong>📈 Job Security:</strong> Developers are always in demand</li>
+                    <li><strong>🧠 Problem-Solving:</strong> Develop logical thinking skills</li>
+                    <li><strong>🎨 Creative Expression:</strong> Bring your ideas to life</li>
+                </ul>
+                
+                <h3>💻 What Can You Build?</h3>
+                <ul>
+                    <li><strong>Websites:</strong> Like Facebook, Amazon, YouTube</li>
+                    <li><strong>Mobile Apps:</strong> Instagram, TikTok, Uber</li>
+                    <li><strong>Games:</strong> Minecraft, Fortnite</li>
+                    <li><strong>AI/ML:</strong> ChatGPT, self-driving cars</li>
+                    <li><strong>Desktop Software:</strong> Photoshop, VS Code</li>
+                    <li><strong>IoT Devices:</strong> Smart homes, wearables</li>
+                </ul>
+                
+                <h3>🎯 Popular Programming Languages</h3>
+                <ul>
+                    <li><strong>Python:</strong> Great for beginners, AI/ML, data science, web dev</li>
+                    <li><strong>JavaScript:</strong> Essential for web development</li>
+                    <li><strong>Java:</strong> Enterprise apps, Android development</li>
+                    <li><strong>C#:</strong> Game development (Unity), Windows apps</li>
+                    <li><strong>Swift:</strong> iOS app development</li>
+                    <li><strong>Go:</strong> Backend services, cloud computing</li>
+                </ul>
+                
+                <h3>🏆 Success Stories</h3>
+                <blockquote>
+                    <p>"I learned programming at 30 with no tech background. Two years later, I'm a senior developer earning $120k/year working remotely from anywhere."</p>
+                    <footer>- Maria, Self-Taught Developer</footer>
+                </blockquote>
+                
+                <h3>🚀 Your Journey Starts Here!</h3>
+                <p>In this FREE course, you'll learn programming fundamentals that apply to ALL languages. By the end, you'll know which language to learn first based on your goals!</p>
+                
+                <p><strong>Ready? Let's go to the next lesson! 🎉</strong></p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_free_choose_language" model="lms.lesson">
+            <field name="name">Choosing Your First Programming Language</field>
+            <field name="chapter_id" ref="chapter_free_intro"/>
+            <field name="sequence">20</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=poJfwre2PIs</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">20</field>
+            <field name="is_preview" eval="True"/>
+        </record>
+
+        <record id="lesson_free_how_computers_work" model="lms.lesson">
+            <field name="name">How Computers Think</field>
+            <field name="chapter_id" ref="chapter_free_intro"/>
+            <field name="sequence">30</field>
+            <field name="lesson_type">video</field>
+            <field name="video_url">https://www.youtube.com/watch?v=1FVBJFo-Qzs</field>
+            <field name="video_type">youtube</field>
+            <field name="duration_minutes">18</field>
+            <field name="is_preview" eval="True"/>
+        </record>
+
+        <!-- Chapter 2: Career Guidance -->
+        <record id="chapter_free_career" model="lms.chapter">
+            <field name="name">Programming Career Paths</field>
+            <field name="course_id" ref="course_intro_programming"/>
+            <field name="sequence">20</field>
+            <field name="description"><![CDATA[
+                <p>Explore different programming careers and find your perfect path!</p>
+            ]]></field>
+        </record>
+
+        <record id="lesson_free_career_options" model="lms.lesson">
+            <field name="name">Programming Career Options &amp; Salaries</field>
+            <field name="chapter_id" ref="chapter_free_career"/>
+            <field name="sequence">10</field>
+            <field name="lesson_type">text</field>
+            <field name="duration_minutes">25</field>
+            <field name="is_preview" eval="True"/>
+            <field name="content_html"><![CDATA[
+                <h2>💼 Programming Career Paths</h2>
+                <p>Programming offers diverse career opportunities. Find the path that excites you!</p>
+                
+                <h3>🌐 Web Development</h3>
+                <p><strong>Salary Range:</strong> $60k - $140k/year</p>
+                <ul>
+                    <li><strong>Frontend Developer:</strong> Build user interfaces (HTML, CSS, JavaScript, React)</li>
+                    <li><strong>Backend Developer:</strong> Server-side logic (Node.js, Python, Java)</li>
+                    <li><strong>Full-Stack Developer:</strong> Both frontend and backend</li>
+                </ul>
+                
+                <h3>📱 Mobile Development</h3>
+                <p><strong>Salary Range:</strong> $70k - $150k/year</p>
+                <ul>
+                    <li><strong>iOS Developer:</strong> iPhone/iPad apps (Swift)</li>
+                    <li><strong>Android Developer:</strong> Android apps (Kotlin/Java)</li>
+                    <li><strong>Cross-Platform:</strong> React Native, Flutter</li>
+                </ul>
+                
+                <h3>🤖 Data Science &amp; AI</h3>
+                <p><strong>Salary Range:</strong> $90k - $180k/year</p>
+                <ul>
+                    <li><strong>Data Scientist:</strong> Analyze data, build models (Python, R)</li>
+                    <li><strong>Machine Learning Engineer:</strong> Build AI systems</li>
+                    <li><strong>AI Researcher:</strong> Advance AI technology</li>
+                </ul>
+                
+                <h3>🎮 Game Development</h3>
+                <p><strong>Salary Range:</strong> $55k - $130k/year</p>
+                <ul>
+                    <li><strong>Game Programmer:</strong> Game logic and mechanics</li>
+                    <li><strong>Graphics Programmer:</strong> Rendering and visual effects</li>
+                    <li><strong>Gameplay Engineer:</strong> Player experience</li>
+                </ul>
+                
+                <h3>🔒 Cybersecurity</h3>
+                <p><strong>Salary Range:</strong> $80k - $160k/year</p>
+                <ul>
+                    <li><strong>Security Engineer:</strong> Protect systems from attacks</li>
+                    <li><strong>Ethical Hacker:</strong> Find vulnerabilities</li>
+                    <li><strong>Security Architect:</strong> Design secure systems</li>
+                </ul>
+                
+                <h3>☁️ DevOps &amp; Cloud</h3>
+                <p><strong>Salary Range:</strong> $85k - $165k/year</p>
+                <ul>
+                    <li><strong>DevOps Engineer:</strong> Automation and deployment</li>
+                    <li><strong>Cloud Engineer:</strong> AWS, Azure, Google Cloud</li>
+                    <li><strong>Site Reliability Engineer:</strong> Keep systems running</li>
+                </ul>
+                
+                <h3>🎯 Which Path Is Right for You?</h3>
+                <ul>
+                    <li><strong>Love design?</strong> → Frontend/Mobile Development</li>
+                    <li><strong>Love math &amp; data?</strong> → Data Science/AI</li>
+                    <li><strong>Love gaming?</strong> → Game Development</li>
+                    <li><strong>Love security?</strong> → Cybersecurity</li>
+                    <li><strong>Jack of all trades?</strong> → Full-Stack Development</li>
+                </ul>
+                
+                <h3>🚀 Getting Started</h3>
+                <p>Start with Python or JavaScript - they open the most doors. Once you learn one language well, learning others becomes much easier!</p>
+            ]]></field>
+        </record>
+
+    </data>
+</odoo>
