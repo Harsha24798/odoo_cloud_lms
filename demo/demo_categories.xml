@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ====================================== -->
+        <!--     COURSE CATEGORIES (HIERARCHICAL)   -->
+        <!-- ====================================== -->
+
+        <!-- Root Category: Programming -->
+        <record id="category_programming" model="lms.course.category">
+            <field name="name">Programming &amp; Development</field>
+            <field name="code">PROG</field>
+            <field name="description">Learn programming languages, software development, and computer science fundamentals</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Sub-categories under Programming -->
+        <record id="category_web_development" model="lms.course.category">
+            <field name="name">Web Development</field>
+            <field name="code">WEB</field>
+            <field name="parent_id" ref="category_programming"/>
+            <field name="description">Frontend and Backend web development - HTML, CSS, JavaScript, React, Node.js</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="category_mobile_development" model="lms.course.category">
+            <field name="name">Mobile Development</field>
+            <field name="code">MOBILE</field>
+            <field name="parent_id" ref="category_programming"/>
+            <field name="description">iOS, Android, and cross-platform mobile application development</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="category_data_science" model="lms.course.category">
+            <field name="name">Data Science &amp; AI</field>
+            <field name="code">DATA</field>
+            <field name="parent_id" ref="category_programming"/>
+            <field name="description">Machine learning, artificial intelligence, data analysis, and visualization</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <!-- Root Category: Business -->
+        <record id="category_business" model="lms.course.category">
+            <field name="name">Business &amp; Management</field>
+            <field name="code">BUS</field>
+            <field name="description">Business management, entrepreneurship, and professional skills</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="category_marketing" model="lms.course.category">
+            <field name="name">Digital Marketing</field>
+            <field name="code">MKTG</field>
+            <field name="parent_id" ref="category_business"/>
+            <field name="description">SEO, social media marketing, content marketing, and growth strategies</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="category_project_management" model="lms.course.category">
+            <field name="name">Project Management</field>
+            <field name="code">PM</field>
+            <field name="parent_id" ref="category_business"/>
+            <field name="description">Agile, Scrum, PMP, and project management methodologies</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <!-- Root Category: Design -->
+        <record id="category_design" model="lms.course.category">
+            <field name="name">Design &amp; Creative</field>
+            <field name="code">DESIGN</field>
+            <field name="description">Graphic design, UI/UX, video editing, and creative skills</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="category_ui_ux" model="lms.course.category">
+            <field name="name">UI/UX Design</field>
+            <field name="code">UIUX</field>
+            <field name="parent_id" ref="category_design"/>
+            <field name="description">User interface and user experience design principles</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="category_graphic_design" model="lms.course.category">
+            <field name="name">Graphic Design</field>
+            <field name="code">GFX</field>
+            <field name="parent_id" ref="category_design"/>
+            <field name="description">Adobe Photoshop, Illustrator, and visual design fundamentals</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <!-- ====================================== -->
+        <!--           COURSE TAGS                  -->
+        <!-- ====================================== -->
+
+        <record id="tag_beginner" model="lms.course.tag">
+            <field name="name">Beginner Friendly</field>
+            <field name="color">2</field>
+        </record>
+
+        <record id="tag_intermediate" model="lms.course.tag">
+            <field name="name">Intermediate</field>
+            <field name="color">7</field>
+        </record>
+
+        <record id="tag_advanced" model="lms.course.tag">
+            <field name="name">Advanced</field>
+            <field name="color">8</field>
+        </record>
+
+        <record id="tag_bestseller" model="lms.course.tag">
+            <field name="name">Bestseller</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="tag_new" model="lms.course.tag">
+            <field name="name">New Release</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="tag_certification" model="lms.course.tag">
+            <field name="name">Certificate Included</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="tag_free" model="lms.course.tag">
+            <field name="name">Free Course</field>
+            <field name="color">5</field>
+        </record>
+
+        <record id="tag_updated_2026" model="lms.course.tag">
+            <field name="name">Updated 2026</field>
+            <field name="color">6</field>
+        </record>
+
+        <record id="tag_hands_on" model="lms.course.tag">
+            <field name="name">Hands-On Projects</field>
+            <field name="color">9</field>
+        </record>
+
+        <record id="tag_featured" model="lms.course.tag">
+            <field name="name">Featured</field>
+            <field name="color">10</field>
+        </record>
+
+    </data>
+</odoo>

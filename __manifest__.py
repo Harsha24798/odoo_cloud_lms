@@ -39,16 +39,27 @@
 
         # Data files
         'data/sequence.xml',
+        'data/enrollment_sequence.xml',
 
         # Views
         'views/course_view.xml',
         'views/chapter_view.xml',
         'views/lesson_view.xml',
+        'views/enrollment_view.xml',
+        'views/lesson_progress_view.xml',
+        'views/quiz_view.xml',
+        'views/quiz_attempt_view.xml',
         'views/menu.xml',
     ],
     'demo': [
-        # Demo data for testing
-        # 'demo/demo_data.xml',
+        # Demo data for testing and demonstration
+        'demo/demo_users.xml',            # Users with LMS roles
+        'demo/demo_categories.xml',      # Categories and Tags
+        'demo/demo_courses.xml',          # Course records
+        'demo/demo_chapters_lessons.xml', # Chapters and Lessons
+        'demo/demo_enrollments.xml',      # Student enrollments
+        'demo/demo_lesson_progress.xml',  # Lesson progress tracking
+        'demo/demo_quizzes.xml',          # Quiz & Assessment data
     ],
     'assets': {
         # Frontend assets (CSS, JS)

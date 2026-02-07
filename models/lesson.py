@@ -95,14 +95,18 @@ class LmsLesson(models.Model):
         help='Rich text content for text-based lessons'
     )
 
-    # ========== QUIZ REFERENCE (Phase 5) ==========
-    # TODO: Uncomment when lms.quiz model is created in Phase 5
-    # quiz_id = fields.Many2one(
-    #     'lms.quiz',
-    #     string='Quiz',
-    #     ondelete='set null',
-    #     help='Linked quiz for assessment'
-    # )
+    # ========== QUIZ REFERENCE (Phase 8) ==========
+    quiz_id = fields.Many2one(
+        'lms.quiz',
+        string='Quiz',
+        ondelete='set null',
+        help='Linked quiz for assessment'
+    )
+    
+    quiz_count = fields.Integer(
+        string='Quizzes',
+        compute='_compute_quiz_count'
+    )
 
     # ========== SETTINGS ==========
     sequence = fields.Integer(
@@ -136,19 +140,18 @@ class LmsLesson(models.Model):
     )
 
     # ========== PROGRESS TRACKING (Phase 6) ==========
-    # TODO: Uncomment when lms.lesson.progress model is created in Phase 6
-    # progress_ids = fields.One2many(
-    #     'lms.lesson.progress',
-    #     'lesson_id',
-    #     string='Progress Records'
-    # )
-    #
-    # completion_count = fields.Integer(
-    #     string='Completions',
-    #     compute='_compute_completion_count',
-    #     store=True,
-    #     help='Number of students who completed'
-    # )
+    progress_ids = fields.One2many(
+        'lms.lesson.progress',
+        'lesson_id',
+        string='Progress Records'
+    )
+
+    completion_count = fields.Integer(
+        string='Completions',
+        compute='_compute_completion_count',
+        store=True,
+        help='Number of students who completed'
+    )
 
     # ========== METADATA ==========
     active = fields.Boolean(
@@ -158,15 +161,18 @@ class LmsLesson(models.Model):
     )
 
     # ========== COMPUTED METHODS ==========
+    
+    def _compute_quiz_count(self):
+        for lesson in self:
+            lesson.quiz_count = self.env['lms.quiz'].search_count([
+                ('lesson_id', '=', lesson.id)
+            ])
 
-    # TODO: Uncomment when progress tracking is implemented
-    # @api.depends('progress_ids.state')
-    # def _compute_completion_count(self):
-    #     """Count students who completed this lesson."""
-    #     for lesson in self:
-    #         lesson.completion_count = len(
-    #             lesson.progress_ids.filtered(lambda p: p.state == 'completed')
-    #         )
+    @api.depends('progress_ids.is_completed')
+    def _compute_completion_count(self):
+        """Count students who completed this lesson."""
+        for lesson in self:
+            lesson.completion_count = len(lesson.progress_ids.filtered('is_completed'))
 
     # ========== CONSTRAINTS ==========
 
@@ -194,12 +200,11 @@ class LmsLesson(models.Model):
                     raise ValidationError(_(
                         'Text lessons must have content!'
                     ))
-            # TODO: Add quiz validation when quiz model exists
-            # elif lesson.lesson_type == 'quiz':
-            #     if not lesson.quiz_id:
-            #         raise ValidationError(_(
-            #             'Quiz lessons must be linked to a quiz!'
-            #         ))
+            elif lesson.lesson_type == 'quiz':
+                if not lesson.quiz_id:
+                    raise ValidationError(_(
+                        'Quiz lessons must be linked to a quiz!'
+                    ))
 
     # ========== ONCHANGE METHODS ==========
 
@@ -209,17 +214,17 @@ class LmsLesson(models.Model):
         if self.lesson_type == 'video':
             self.document_file = False
             self.content_html = False
-            # self.quiz_id = False  # Uncomment when quiz model exists
+            self.quiz_id = False
         elif self.lesson_type == 'document':
             self.video_url = False
             self.video_file = False
             self.content_html = False
-            # self.quiz_id = False  # Uncomment when quiz model exists
+            self.quiz_id = False
         elif self.lesson_type == 'text':
             self.video_url = False
             self.video_file = False
             self.document_file = False
-            # self.quiz_id = False  # Uncomment when quiz model exists
+            self.quiz_id = False
         elif self.lesson_type == 'quiz':
             self.video_url = False
             self.video_file = False

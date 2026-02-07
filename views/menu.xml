@@ -4,41 +4,56 @@
     <menuitem id="menu_lms_root"
               name="LMS"
               web_icon="cloud_lms,static/description/icon.png"
+              groups="cloud_lms.group_lms_student"
               sequence="10"/>
 
     <!-- Courses Section -->
     <menuitem id="menu_lms_courses"
               name="Courses"
               parent="menu_lms_root"
+              groups="cloud_lms.group_lms_student"
               sequence="10"/>
 
     <menuitem id="menu_lms_course"
               name="Courses"
               parent="menu_lms_courses"
               action="lms_course_action"
+              groups="cloud_lms.group_lms_student"
               sequence="10"/>
 
     <menuitem id="menu_lms_category"
               name="Categories"
               parent="menu_lms_courses"
               action="lms_course_category_action"
+              groups="cloud_lms.group_lms_manager"
               sequence="20"/>
 
     <menuitem id="menu_lms_chapter"
               name="Chapters"
               parent="menu_lms_courses"
               action="lms_chapter_action"
+              groups="cloud_lms.group_lms_instructor"
               sequence="30"/>
 
     <menuitem id="menu_lms_lesson"
               name="Lessons"
               parent="menu_lms_courses"
               action="lms_lesson_action"
+              groups="cloud_lms.group_lms_instructor"
               sequence="40"/>
 
     <menuitem id="menu_lms_tag"
               name="Tags"
               parent="menu_lms_courses"
               action="lms_course_tag_action"
+              groups="cloud_lms.group_lms_manager"
               sequence="50"/>
+
+    <!-- Enrollment Section -->
+    <menuitem id="menu_lms_enrollment"
+              name="Enrollments"
+              parent="menu_lms_root"
+              action="lms_enrollment_action"
+              groups="cloud_lms.group_lms_student"
+              sequence="20"/>
 </odoo>

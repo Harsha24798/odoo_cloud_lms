@@ -149,6 +149,40 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- Enrollment Record Rules (Phase 6) -->
+
+        <!-- Students: Only their own enrollments -->
+        <record id="lms_enrollment_student_rule" model="ir.rule">
+            <field name="name">Student: Own Enrollments Only</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Enrollments for their courses -->
+        <record id="lms_enrollment_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Enrollments for Own Courses</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[('course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Managers: All enrollments -->
+        <record id="lms_enrollment_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Enrollments</field>
+            <field name="model_id" ref="model_lms_enrollment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
         <!-- Tag: Everyone can read -->
         <record id="lms_tag_all_rule" model="ir.rule">
             <field name="name">All: Read Tags</field>
@@ -159,6 +193,136 @@
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Lesson Progress Record Rules (Phase 7) -->
+
+        <!-- Students: Only their own progress -->
+        <record id="lms_lesson_progress_student_rule" model="ir.rule">
+            <field name="name">Student: Own Lesson Progress Only</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Progress for their course students -->
+        <record id="lms_lesson_progress_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Progress for Own Course Students</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[('course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Managers: All lesson progress -->
+        <record id="lms_lesson_progress_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Lesson Progress</field>
+            <field name="model_id" ref="model_lms_lesson_progress"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
+        <!-- ================================================================= -->
+        <!-- Quiz Record Rules                                                  -->
+        <!-- ================================================================= -->
+
+        <!-- Students: Only published quizzes -->
+        <record id="lms_quiz_student_rule" model="ir.rule">
+            <field name="name">Student: Published Quizzes Only</field>
+            <field name="model_id" ref="model_lms_quiz"/>
+            <field name="domain_force">[('state', '=', 'published')]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Own course quizzes + published quizzes -->
+        <record id="lms_quiz_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Own Course Quizzes</field>
+            <field name="model_id" ref="model_lms_quiz"/>
+            <field name="domain_force">['|', ('course_id.instructor_id', '=', user.id), ('state', '=', 'published')]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+        </record>
+
+        <!-- Managers: All quizzes -->
+        <record id="lms_quiz_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Quizzes</field>
+            <field name="model_id" ref="model_lms_quiz"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
+        <!-- ================================================================= -->
+        <!-- Quiz Attempt Record Rules                                          -->
+        <!-- ================================================================= -->
+
+        <!-- Students: Only their own attempts -->
+        <record id="lms_quiz_attempt_student_rule" model="ir.rule">
+            <field name="name">Student: Own Quiz Attempts Only</field>
+            <field name="model_id" ref="model_lms_quiz_attempt"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Attempts for their course quizzes -->
+        <record id="lms_quiz_attempt_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Attempts for Own Course Quizzes</field>
+            <field name="model_id" ref="model_lms_quiz_attempt"/>
+            <field name="domain_force">[('quiz_id.course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+        </record>
+
+        <!-- Managers: All attempts -->
+        <record id="lms_quiz_attempt_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Quiz Attempts</field>
+            <field name="model_id" ref="model_lms_quiz_attempt"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
+        <!-- ================================================================= -->
+        <!-- Quiz Answer Record Rules                                           -->
+        <!-- ================================================================= -->
+
+        <!-- Students: Only their own answers -->
+        <record id="lms_quiz_answer_student_rule" model="ir.rule">
+            <field name="name">Student: Own Quiz Answers Only</field>
+            <field name="model_id" ref="model_lms_quiz_answer"/>
+            <field name="domain_force">[('student_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Instructors: Answers for their course quizzes -->
+        <record id="lms_quiz_answer_instructor_rule" model="ir.rule">
+            <field name="name">Instructor: Answers for Own Course Quizzes</field>
+            <field name="model_id" ref="model_lms_quiz_answer"/>
+            <field name="domain_force">[('question_id.quiz_id.course_id.instructor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_instructor'))]"/>
+        </record>
+
+        <!-- Managers: All answers -->
+        <record id="lms_quiz_answer_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Quiz Answers</field>
+            <field name="model_id" ref="model_lms_quiz_answer"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
         </record>
 
     </data>

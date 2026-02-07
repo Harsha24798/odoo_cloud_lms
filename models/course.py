@@ -147,25 +147,24 @@ class LmsCourse(models.Model):
     )
 
     # ========== ENROLLMENT & STUDENTS (Phase 6) ==========
-    # TODO: Uncomment when lms.enrollment model is created in Phase 6
-    # enrollment_ids = fields.One2many(
-    #     'lms.enrollment',
-    #     'course_id',
-    #     string='Enrollments'
-    # )
-    #
-    # enrollment_count = fields.Integer(
-    #     string='Enrollments',
-    #     compute='_compute_enrollment_count',
-    #     store=True
-    # )
-    #
-    # student_count = fields.Integer(
-    #     string='Active Students',
-    #     compute='_compute_student_count',
-    #     store=True,
-    #     help='Students currently enrolled'
-    # )
+    enrollment_ids = fields.One2many(
+        'lms.enrollment',
+        'course_id',
+        string='Enrollments'
+    )
+
+    enrollment_count = fields.Integer(
+        string='Enrollments',
+        compute='_compute_enrollment_count',
+        store=True
+    )
+
+    student_count = fields.Integer(
+        string='Active Students',
+        compute='_compute_student_count',
+        store=True,
+        help='Students currently enrolled'
+    )
 
     # ========== PRICING ==========
     price = fields.Monetary(
@@ -250,6 +249,7 @@ class LmsCourse(models.Model):
     # ========== METADATA ==========
     sequence = fields.Integer(string='Sequence', default=10)
     active = fields.Boolean(string='Active', default=True)
+    color = fields.Integer(string='Color Index', default=0, help='Color for Kanban view')
 
     # ========== COMPUTED METHODS ==========
 
@@ -263,18 +263,19 @@ class LmsCourse(models.Model):
         for course in self:
             course.lesson_count = len(course.mapped('chapter_ids.lesson_ids'))
 
-    # TODO: Uncomment when enrollment and review models are created
-    # @api.depends('enrollment_ids')
-    # def _compute_enrollment_count(self):
-    #     for course in self:
-    #         course.enrollment_count = len(course.enrollment_ids)
-    #
-    # @api.depends('enrollment_ids.state')
-    # def _compute_student_count(self):
-    #     for course in self:
-    #         course.student_count = len(course.enrollment_ids.filtered(
-    #             lambda e: e.state in ['enrolled', 'in_progress']
-    #         ))
+    @api.depends('enrollment_ids')
+    def _compute_enrollment_count(self):
+        for course in self:
+            course.enrollment_count = len(course.enrollment_ids)
+
+    @api.depends('enrollment_ids.state')
+    def _compute_student_count(self):
+        for course in self:
+            course.student_count = len(course.enrollment_ids.filtered(
+                lambda e: e.state in ['enrolled', 'in_progress']
+            ))
+
+    # TODO: Uncomment when review model is created
     #
     # @api.depends('review_ids.rating')
     # def _compute_rating(self):
@@ -371,3 +372,47 @@ class LmsCourse(models.Model):
         for course in self:
             course.write({'state': 'archived', 'active': False})
             course.message_post(body=_('Course archived!'))
+
+    # ========== SMART BUTTON ACTIONS (Phase 5) ==========
+
+    def action_view_chapters(self):
+        """Smart button action to view course chapters."""
+        self.ensure_one()
+        return {
+            'name': _('Chapters'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.chapter',
+            'view_mode': 'tree,form',
+            'domain': [('course_id', '=', self.id)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
+
+    def action_view_lessons(self):
+        """Smart button action to view all lessons in course."""
+        self.ensure_one()
+        # Get all lessons from all chapters
+        lesson_ids = self.mapped('chapter_ids.lesson_ids').ids
+        return {
+            'name': _('Lessons'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.lesson',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', lesson_ids)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
+
+    def action_view_enrollments(self):
+        """Smart button action to view course enrollments."""
+        self.ensure_one()
+        return {
+            'name': _('Enrollments'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.enrollment',
+            'view_mode': 'kanban,tree,form',
+            'domain': [('course_id', '=', self.id)],
+            'context': {'default_course_id': self.id},
+            'target': 'current',
+        }
+
