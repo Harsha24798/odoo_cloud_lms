@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quiz Attempt Pivot View for Analytics -->
+    <record id="lms_quiz_attempt_view_pivot" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.view.pivot</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <pivot string="Quiz Performance Analytics" sample="1">
+                <field name="quiz_id" type="row"/>
+                <field name="passed" type="col"/>
+                <field name="score_percentage" type="measure"/>
+                <field name="duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Quiz Attempt Graph View - Pass/Fail Rates -->
+    <record id="lms_quiz_attempt_view_graph_bar" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.view.graph.bar</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <graph string="Pass/Fail Rates by Quiz" type="bar" sample="1" stacked="True">
+                <field name="quiz_id"/>
+                <field name="passed" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Quiz Attempt Graph View - Score Trends -->
+    <record id="lms_quiz_attempt_view_graph_line" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.view.graph.line</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <graph string="Quiz Score Trends" type="line" sample="1">
+                <field name="start_time" interval="week"/>
+                <field name="score_percentage" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Quiz Attempt Graph View - Average Scores -->
+    <record id="lms_quiz_attempt_view_graph_average" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.view.graph.average</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <graph string="Average Scores by Quiz" type="bar" sample="1">
+                <field name="quiz_id"/>
+                <field name="score_percentage" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Quiz Attempt Graph View - Pass Rate Pie -->
+    <record id="lms_quiz_attempt_view_graph_pie" model="ir.ui.view">
+        <field name="name">lms.quiz.attempt.view.graph.pie</field>
+        <field name="model">lms.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <graph string="Overall Pass Rate" type="pie" sample="1">
+                <field name="passed"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Quiz Analytics Action -->
+    <record id="lms_quiz_attempt_analytics_action" model="ir.actions.act_window">
+        <field name="name">Quiz Performance Analytics</field>
+        <field name="res_model">lms.quiz.attempt</field>
+        <field name="view_mode">graph,pivot,tree,kanban</field>
+        <field name="view_id" ref="lms_quiz_attempt_view_graph_bar"/>
+        <field name="domain">[('state', '=', 'completed')]</field>
+        <field name="context">{'search_default_filter_completed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No quiz attempt data yet
+            </p>
+            <p>
+                Quiz performance analytics will display pass rates, score trends,
+                and student performance insights.
+            </p>
+        </field>
+    </record>
+</odoo>

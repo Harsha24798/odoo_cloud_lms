@@ -56,4 +56,61 @@
               action="lms_enrollment_action"
               groups="cloud_lms.group_lms_student"
               sequence="20"/>
+
+    <!-- Quiz & Assessment Section -->
+    <menuitem id="menu_lms_quiz_section"
+              name="Quiz &amp; Assessment"
+              parent="menu_lms_root"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="30"/>
+
+    <menuitem id="menu_lms_quiz"
+              name="Quizzes"
+              parent="menu_lms_quiz_section"
+              action="action_lms_quiz"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="10"/>
+
+    <menuitem id="menu_lms_quiz_attempt"
+              name="Quiz Attempts"
+              parent="menu_lms_quiz_section"
+              action="action_lms_quiz_attempt"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="20"/>
+
+    <!-- Analytics Section -->
+    <menuitem id="menu_lms_analytics"
+              name="Analytics"
+              parent="menu_lms_root"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="60"/>
+
+    <menuitem id="menu_lms_course_analytics"
+              name="Course Analytics"
+              parent="menu_lms_analytics"
+              action="lms_course_analytics_action"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="10"/>
+
+    <menuitem id="menu_lms_enrollment_analytics"
+              name="Enrollment Analytics"
+              parent="menu_lms_analytics"
+              action="lms_enrollment_analytics_action"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="20"/>
+
+    <menuitem id="menu_lms_quiz_analytics"
+              name="Quiz Performance"
+              parent="menu_lms_analytics"
+              action="lms_quiz_attempt_analytics_action"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="30"/>
+
+    <menuitem id="menu_lms_progress_analytics"
+              name="Progress Tracking"
+              parent="menu_lms_analytics"
+              action="lms_lesson_progress_analytics_action"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="40"/>
+
 </odoo>

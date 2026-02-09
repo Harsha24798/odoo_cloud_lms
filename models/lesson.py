@@ -139,6 +139,20 @@ class LmsLesson(models.Model):
         help='Students can download content'
     )
 
+    # ========== SCHEDULING (Phase 5) ==========
+    scheduled_date = fields.Datetime(
+        string='Scheduled Date',
+        tracking=True,
+        help='When this lesson is scheduled to be available'
+    )
+
+    scheduled_end_date = fields.Datetime(
+        string='Scheduled End',
+        compute='_compute_scheduled_end_date',
+        store=True,
+        help='Automatically calculated based on scheduled date and duration'
+    )
+
     # ========== PROGRESS TRACKING (Phase 6) ==========
     progress_ids = fields.One2many(
         'lms.lesson.progress',
@@ -173,6 +187,19 @@ class LmsLesson(models.Model):
         """Count students who completed this lesson."""
         for lesson in self:
             lesson.completion_count = len(lesson.progress_ids.filtered('is_completed'))
+
+    @api.depends('scheduled_date', 'duration_minutes')
+    def _compute_scheduled_end_date(self):
+        """Calculate scheduled end date based on scheduled date and duration."""
+        from datetime import timedelta
+        for lesson in self:
+            if lesson.scheduled_date and lesson.duration_minutes:
+                lesson.scheduled_end_date = lesson.scheduled_date + timedelta(minutes=lesson.duration_minutes)
+            elif lesson.scheduled_date:
+                # Default to 1 hour if no duration specified
+                lesson.scheduled_end_date = lesson.scheduled_date + timedelta(hours=1)
+            else:
+                lesson.scheduled_end_date = False
 
     # ========== CONSTRAINTS ==========
 

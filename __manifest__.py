@@ -49,6 +49,12 @@
         'views/lesson_progress_view.xml',
         'views/quiz_view.xml',
         'views/quiz_attempt_view.xml',
+        
+        # Analytics Views (Phase 5)
+        'views/enrollment_analytics_view.xml',
+        'views/quiz_analytics_view.xml',
+        'views/lesson_progress_analytics_view.xml',
+        
         'views/menu.xml',
     ],
     'demo': [

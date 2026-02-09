@@ -338,6 +338,22 @@
         </field>
     </record>
 
+    <!-- Course Analytics Action -->
+    <record id="lms_course_analytics_action" model="ir.actions.act_window">
+        <field name="name">Course Analytics</field>
+        <field name="res_model">lms.course</field>
+        <field name="view_mode">graph,pivot,kanban,tree,form</field>
+        <field name="view_id" ref="lms_course_view_graph"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No course data yet
+            </p>
+            <p>
+                Course analytics will display statistics and insights about your courses.
+            </p>
+        </field>
+    </record>
+
     <!-- Course Category Tree View -->
     <record id="lms_course_category_view_tree" model="ir.ui.view">
         <field name="name">lms.course.category.view.tree</field>

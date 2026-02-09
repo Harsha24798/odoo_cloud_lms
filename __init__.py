@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Part of EduFlow LMS. See LICENSE file for full copyright and licensing details.
+# Tells Python to use UTF-8 encoding (supports all characters)
 
 from . import models
 # from . import controllers  # Uncomment when we add controllers later

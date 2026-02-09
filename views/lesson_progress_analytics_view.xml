@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lesson Progress Pivot View for Analytics -->
+    <record id="lms_lesson_progress_view_pivot" model="ir.ui.view">
+        <field name="name">lms.lesson.progress.view.pivot</field>
+        <field name="model">lms.lesson.progress</field>
+        <field name="arch" type="xml">
+            <pivot string="Lesson Progress Analytics" sample="1">
+                <field name="course_id" type="row"/>
+                <field name="lesson_id" type="row"/>
+                <field name="is_completed" type="col"/>
+                <field name="completion_percentage" type="measure"/>
+                <field name="time_spent" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Lesson Progress Graph View - Completion Rates -->
+    <record id="lms_lesson_progress_view_graph_bar" model="ir.ui.view">
+        <field name="name">lms.lesson.progress.view.graph.bar</field>
+        <field name="model">lms.lesson.progress</field>
+        <field name="arch" type="xml">
+            <graph string="Completion Rates by Lesson" type="bar" sample="1">
+                <field name="lesson_id"/>
+                <field name="is_completed" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Lesson Progress Graph View - Time Spent -->
+    <record id="lms_lesson_progress_view_graph_time" model="ir.ui.view">
+        <field name="name">lms.lesson.progress.view.graph.time</field>
+        <field name="model">lms.lesson.progress</field>
+        <field name="arch" type="xml">
+            <graph string="Time Spent by Lesson" type="bar" sample="1">
+                <field name="lesson_id"/>
+                <field name="time_spent" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Lesson Progress Graph View - Completion Trend -->
+    <record id="lms_lesson_progress_view_graph_line" model="ir.ui.view">
+        <field name="name">lms.lesson.progress.view.graph.line</field>
+        <field name="model">lms.lesson.progress</field>
+        <field name="arch" type="xml">
+            <graph string="Completion Trends Over Time" type="line" sample="1">
+                <field name="completion_date" interval="week"/>
+                <field name="is_completed"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Lesson Progress Graph View - Course Progress Overview -->
+    <record id="lms_lesson_progress_view_graph_course" model="ir.ui.view">
+        <field name="name">lms.lesson.progress.view.graph.course</field>
+        <field name="model">lms.lesson.progress</field>
+        <field name="arch" type="xml">
+            <graph string="Progress by Course" type="bar" sample="1" stacked="True">
+                <field name="course_id"/>
+                <field name="is_completed" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Lesson Progress Analytics Action -->
+    <record id="lms_lesson_progress_analytics_action" model="ir.actions.act_window">
+        <field name="name">Progress Tracking Analytics</field>
+        <field name="res_model">lms.lesson.progress</field>
+        <field name="view_mode">graph,pivot,tree,kanban</field>
+        <field name="view_id" ref="lms_lesson_progress_view_graph_bar"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No lesson progress data yet
+            </p>
+            <p>
+                Progress tracking analytics will display completion rates, time spent,
+                and learning patterns across lessons and courses.
+            </p>
+        </field>
+    </record>
+</odoo>

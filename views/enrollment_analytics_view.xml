@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Enrollment Pivot View for Analytics -->
+    <record id="lms_enrollment_view_pivot" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.pivot</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <pivot string="Enrollment Analytics" sample="1">
+                <field name="course_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="progress_percentage" type="measure"/>
+                <field name="lessons_completed" type="measure"/>
+                <field name="price_paid" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Enrollment Graph View - Bar Chart -->
+    <record id="lms_enrollment_view_graph_bar" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.graph.bar</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <graph string="Enrollments by Course" type="bar" sample="1">
+                <field name="course_id"/>
+                <field name="state" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Enrollment Graph View - Line Chart (Trends) -->
+    <record id="lms_enrollment_view_graph_line" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.graph.line</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <graph string="Enrollment Trends" type="line" sample="1">
+                <field name="enroll_date" interval="month"/>
+                <field name="state" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Enrollment Graph View - Pie Chart (Status Distribution) -->
+    <record id="lms_enrollment_view_graph_pie" model="ir.ui.view">
+        <field name="name">lms.enrollment.view.graph.pie</field>
+        <field name="model">lms.enrollment</field>
+        <field name="arch" type="xml">
+            <graph string="Enrollment Status Distribution" type="pie" sample="1">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Enrollment Analytics Action -->
+    <record id="lms_enrollment_analytics_action" model="ir.actions.act_window">
+        <field name="name">Enrollment Analytics</field>
+        <field name="res_model">lms.enrollment</field>
+        <field name="view_mode">graph,pivot,tree,kanban</field>
+        <field name="view_id" ref="lms_enrollment_view_graph_bar"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No enrollment data yet
+            </p>
+            <p>
+                Enrollment analytics will display trends, statistics, and insights
+                about student enrollments across courses.
+            </p>
+        </field>
+    </record>
+</odoo>

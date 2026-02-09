@@ -11,6 +11,7 @@
                 <field name="chapter_id"/>
                 <field name="course_id"/>
                 <field name="lesson_type"/>
+                <field name="scheduled_date"/>
                 <field name="duration_minutes" widget="float_time"/>
                 <field name="is_mandatory"/>
                 <field name="is_preview"/>
@@ -36,6 +37,8 @@
                         <group>
                             <field name="sequence"/>
                             <field name="duration_minutes" widget="float_time"/>
+                            <field name="scheduled_date"/>
+                            <field name="scheduled_end_date"/>
                             <field name="is_mandatory"/>
                             <field name="is_preview"/>
                             <field name="allow_download"/>
@@ -78,24 +81,8 @@
                         <!-- Quiz Page -->
                         <page string="Quiz" invisible="lesson_type != 'quiz'">
                             <group>
-                                <group>
-                                    <field name="quiz_id" options="{'no_create': True}"/>
-                                    <field name="quiz_count"/>
-                                </group>
-                                <group>
-                                    <button name="%(cloud_lms.action_lms_quiz)d" 
-                                            string="Open Quiz" 
-                                            type="action" 
-                                            class="oe_highlight"
-                                            invisible="not quiz_id"
-                                            groups="cloud_lms.group_lms_student"
-                                            context="{'search_default_id': quiz_id}"/>
-                                    <button name="%(cloud_lms.action_lms_quiz)d" 
-                                            string="Manage Quizzes" 
-                                            type="action" 
-                                            class="btn-secondary"
-                                            groups="cloud_lms.group_lms_instructor"/>
-                                </group>
+                                <field name="quiz_id" options="{'no_create': True}"/>
+                                <field name="quiz_count"/>
                             </group>
                         </page>
                     </notebook>
@@ -143,11 +130,33 @@
         </field>
     </record>
 
+    <!-- Lesson Calendar View -->
+    <record id="lms_lesson_view_calendar" model="ir.ui.view">
+        <field name="name">lms.lesson.view.calendar</field>
+        <field name="model">lms.lesson</field>
+        <field name="arch" type="xml">
+            <calendar string="Lesson Schedule" 
+                      date_start="scheduled_date" 
+                      date_stop="scheduled_end_date"
+                      color="course_id"
+                      mode="month"
+                      quick_create="False"
+                      event_open_popup="True">
+                <field name="name"/>
+                <field name="chapter_id"/>
+                <field name="course_id"/>
+                <field name="lesson_type"/>
+                <field name="duration_minutes" widget="float_time"/>
+                <field name="is_mandatory"/>
+            </calendar>
+        </field>
+    </record>
+
     <!-- Lesson Action -->
     <record id="lms_lesson_action" model="ir.actions.act_window">
         <field name="name">Lessons</field>
         <field name="res_model">lms.lesson</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,form,calendar</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create your first lesson
