@@ -55,3 +55,15 @@ access_certificate_student,lms.certificate student,model_lms_certificate,group_l
 access_certificate_instructor,lms.certificate instructor,model_lms_certificate,group_lms_instructor,1,0,0,0
 access_certificate_manager,lms.certificate manager,model_lms_certificate,group_lms_manager,1,1,1,1
 access_certificate_admin,lms.certificate admin,model_lms_certificate,group_lms_admin,1,1,1,1
+access_forum_post_student,lms.forum.post student,model_lms_forum_post,group_lms_student,1,1,1,1
+access_forum_post_instructor,lms.forum.post instructor,model_lms_forum_post,group_lms_instructor,1,1,1,1
+access_forum_post_manager,lms.forum.post manager,model_lms_forum_post,group_lms_manager,1,1,1,1
+access_forum_post_admin,lms.forum.post admin,model_lms_forum_post,group_lms_admin,1,1,1,1
+access_forum_reply_student,lms.forum.reply student,model_lms_forum_reply,group_lms_student,1,1,1,1
+access_forum_reply_instructor,lms.forum.reply instructor,model_lms_forum_reply,group_lms_instructor,1,1,1,1
+access_forum_reply_manager,lms.forum.reply manager,model_lms_forum_reply,group_lms_manager,1,1,1,1
+access_forum_reply_admin,lms.forum.reply admin,model_lms_forum_reply,group_lms_admin,1,1,1,1
+access_forum_tag_student,lms.forum.tag student,model_lms_forum_tag,group_lms_student,1,0,0,0
+access_forum_tag_instructor,lms.forum.tag instructor,model_lms_forum_tag,group_lms_instructor,1,1,1,0
+access_forum_tag_manager,lms.forum.tag manager,model_lms_forum_tag,group_lms_manager,1,1,1,1
+access_forum_tag_admin,lms.forum.tag admin,model_lms_forum_tag,group_lms_admin,1,1,1,1

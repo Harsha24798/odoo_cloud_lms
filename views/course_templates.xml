@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Course Catalog -->
+    <template id="course_catalog" name="Course Catalog">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="bg-light pt-5 pb-4">
+                    <div class="container">
+                        <h1 class="mb-3">Browse Courses</h1>
+                        <p class="lead">Expand your knowledge with our comprehensive course library</p>
+                    </div>
+                </section>
+
+                <section class="container my-5">
+                    <div class="row">
+                        <!-- Sidebar Filters -->
+                        <div class="col-md-3">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fa fa-filter"/> Filters</h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Search -->
+                                    <form method="get" action="/courses">
+                                        <div class="form-group">
+                                            <input type="text" name="search" class="form-control form-control-sm" 
+                                                   placeholder="Search courses..." t-att-value="search"/>
+                                        </div>
+
+                                        <!-- Categories -->
+                                        <div class="mb-3">
+                                            <h6 class="small font-weight-bold">Category</h6>
+                                            <select name="category" class="form-control form-control-sm" onchange="this.form.submit()">
+                                                <option value="">All Categories</option>
+                                                <t t-foreach="categories" t-as="category">
+                                                    <option t-att-value="category.id" 
+                                                            t-att-selected="category.id == selected_category and 'selected' or None">
+                                                        <t t-esc="category.name"/>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </div>
+
+                                        <!-- Level -->
+                                        <div class="mb-3">
+                                            <h6 class="small font-weight-bold">Level</h6>
+                                            <select name="level" class="form-control form-control-sm" onchange="this.form.submit()">
+                                                <option value="">All Levels</option>
+                                                <t t-foreach="levels.items()" t-as="level">
+                                                    <option t-att-value="level[0]" 
+                                                            t-att-selected="level[0] == selected_level and 'selected' or None">
+                                                        <t t-esc="level[1]"/>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </div>
+
+                                        <!-- Tags -->
+                                        <div class="mb-3">
+                                            <h6 class="small font-weight-bold">Tags</h6>
+                                            <div class="d-flex flex-wrap">
+                                                <t t-foreach="tags[:12]" t-as="tag">
+                                                    <span t-attf-class="badge badge-#{tag.id in selected_tags and 'primary' or 'secondary'} m-1">
+                                                        <t t-esc="tag.name"/>
+                                                    </span>
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary btn-sm btn-block">
+                                            Apply Filters
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Course Grid -->
+                        <div class="col-md-9">
+                            <!-- Sort and View Options -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <strong><t t-esc="courses_count"/> courses found</strong>
+                                </div>
+                                <div>
+                                    <form method="get" action="/courses" class="form-inline">
+                                        <input type="hidden" name="search" t-att-value="search"/>
+                                        <input type="hidden" name="category" t-att-value="selected_category"/>
+                                        <input type="hidden" name="level" t-att-value="selected_level"/>
+                                        <label class="mr-2 small">Sort by:</label>
+                                        <select name="sort_by" class="form-control form-control-sm" onchange="this.form.submit()">
+                                            <option value="popular" t-att-selected="sort_by == 'popular' and 'selected' or None">Most Popular</option>
+                                            <option value="newest" t-att-selected="sort_by == 'newest' and 'selected' or None">Newest</option>
+                                            <option value="rating" t-att-selected="sort_by == 'rating' and 'selected' or None">Highest Rated</option>
+                                            <option value="price_low" t-att-selected="sort_by == 'price_low' and 'selected' or None">Price: Low to High</option>
+                                            <option value="price_high" t-att-selected="sort_by == 'price_high' and 'selected' or None">Price: High to Low</option>
+                                            <option value="name" t-att-selected="sort_by == 'name' and 'selected' or None">Name</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Course Cards -->
+                            <t t-if="not courses">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"/> No courses found matching your criteria.
+                                </div>
+                            </t>
+
+                            <div class="row">
+                                <t t-foreach="courses" t-as="course">
+                                    <div class="col-lg-4 col-md-6 mb-4">
+                                        <div class="card h-100 shadow-sm">
+                                            <t t-if="course.image_1920">
+                                                <a t-attf-href="/course/#{course.id}">
+                                                    <img t-att-src="image_data_uri(course.image_1920)" 
+                                                         class="card-img-top" alt="Course"
+                                                         style="height: 180px; object-fit: cover;"/>
+                                                </a>
+                                            </t>
+                                            <div class="card-body d-flex flex-column">
+                                                <div class="mb-2">
+                                                    <span t-attf-class="badge badge-#{course.level == 'beginner' and 'success' or course.level == 'intermediate' and 'warning' or 'danger'}">
+                                                        <t t-esc="dict(course._fields['level'].selection).get(course.level)"/>
+                                                    </span>
+                                                    <t t-if="course.is_free">
+                                                        <span class="badge badge-info">FREE</span>
+                                                    </t>
+                                                </div>
+
+                                                <h5 class="card-title">
+                                                    <a t-attf-href="/course/#{course.id}" class="text-dark">
+                                                        <t t-esc="course.name"/>
+                                                    </a>
+                                                </h5>
+                                                
+                                                <p class="card-text text-muted small mb-2">
+                                                    <t t-esc="course.short_description[:80]"/>...
+                                                </p>
+
+                                                <div class="small text-muted mb-2">
+                                                    <i class="fa fa-user"/> <t t-esc="course.instructor_id.name"/>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <div class="small">
+                                                        <i class="fa fa-users"/> <t t-esc="course.enrollment_count"/> students
+                                                    </div>
+                                                    <div class="small">
+                                                        <i class="fa fa-clock-o"/> <t t-esc="int(course.total_duration / 60)"/>h
+                                                    </div>
+                                                </div>
+
+                                                <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <t t-if="not course.is_free">
+                                                            <strong class="text-primary">
+                                                                $<t t-esc="'%.2f' % course.price"/>
+                                                            </strong>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <strong class="text-success">FREE</strong>
+                                                        </t>
+                                                    </div>
+                                                    <a t-attf-href="/course/#{course.id}" class="btn btn-sm btn-outline-primary">
+                                                        View Course
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Pagination -->
+                            <t t-call="portal.pager"/>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Course Detail Page -->
+    <template id="course_detail" name="Course Detail">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <!-- Course Header -->
+                <section class="bg-primary text-white py-5">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb bg-transparent p-0">
+                                        <li class="breadcrumb-item"><a href="/courses" class="text-white">Courses</a></li>
+                                        <li class="breadcrumb-item"><a href="#" class="text-white"><t t-esc="course.category_id.name"/></a></li>
+                                        <li class="breadcrumb-item active text-white" t-esc="course.name"/>
+                                    </ol>
+                                </nav>
+                                <h1 class="display-4" t-esc="course.name"/>
+                                <p class="lead" t-esc="course.short_description"/>
+                                
+                                <div class="mt-3">
+                                    <span t-attf-class="badge badge-#{course.level == 'beginner' and 'success' or course.level == 'intermediate' and 'warning' or 'danger'} p-2">
+                                        <t t-esc="dict(course._fields['level'].selection).get(course.level)"/>
+                                    </span>
+                                    <span class="ml-2 text-white">
+                                        <i class="fa fa-users"/> <t t-esc="course.enrollment_count"/> students enrolled
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Enrollment Card -->
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <t t-if="course.image_1920">
+                                            <img t-att-src="image_data_uri(course.image_1920)" 
+                                                 class="img-fluid mb-3" alt="Course"
+                                                 style="max-height: 150px;"/>
+                                        </t>
+                                        <h3 class="text-primary mb-3">
+                                            <t t-if="not course.is_free">
+                                                $<t t-esc="'%.2f' % course.price"/>
+                                            </t>
+                                            <t t-else="">
+                                                FREE
+                                            </t>
+                                        </h3>
+                                        
+                                        <t t-if="is_enrolled">
+                                            <a t-attf-href="/my/courses/#{course.id}" class="btn btn-success btn-block">
+                                                <i class="fa fa-check"/> Go to Course
+                                            </a>
+                                            <div class="mt-2">
+                                                <div class="progress">
+                                                    <div class="progress-bar" 
+                                                         t-attf-style="width: #{enrollment.completion_rate}%"/>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <t t-esc="int(enrollment.completion_rate)"/>% Complete
+                                                </small>
+                                            </div>
+                                        </t>
+                                        <t t-elif="can_enroll">
+                                            <form action="#" method="post" t-attf-action="/course/#{course.id}/enroll">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                                                    <i class="fa fa-graduation-cap"/> Enroll Now
+                                                </button>
+                                            </form>
+                                        </t>
+                                        <t t-else="">
+                                            <button class="btn btn-secondary btn-block" disabled="disabled">
+                                                Cannot Enroll
+                                            </button>
+                                            <t t-if="course.max_students > 0 and course.enrollment_count >= course.max_students">
+                                                <small class="text-danger">Course is full</small>
+                                            </t>
+                                        </t>
+
+                                        <hr/>
+                                        <ul class="list-unstyled text-left small">
+                                            <li><i class="fa fa-book"/> <t t-esc="course.chapter_count"/> Chapters</li>
+                                            <li><i class="fa fa-file-text-o"/> <t t-esc="course.lesson_count"/> Lessons</li>
+                                            <li><i class="fa fa-clock-o"/> <t t-esc="int(course.total_duration / 60)"/> hours content</li>
+                                            <li><i class="fa fa-language"/> <t t-esc="course.language or 'English'"/></li>
+                                            <li><i class="fa fa-certificate"/> Certificate of completion</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Course Content -->
+                <section class="container my-5">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <ul class="nav nav-tabs mb-4">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#overview">Overview</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#curriculum">Curriculum</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#instructor">Instructor</a>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Overview Tab -->
+                                <div class="tab-pane fade show active" id="overview">
+                                    <h3>About This Course</h3>
+                                    <div t-field="course.description"/>
+
+                                    <t t-if="course.learning_objectives">
+                                        <h4 class="mt-4">What You'll Learn</h4>
+                                        <div t-field="course.learning_objectives"/>
+                                    </t>
+
+                                    <t t-if="course.requirements">
+                                        <h4 class="mt-4">Requirements</h4>
+                                        <div t-field="course.requirements"/>
+                                    </t>
+                                </div>
+
+                                <!-- Curriculum Tab -->
+                                <div class="tab-pane fade" id="curriculum">
+                                    <h3>Course Curriculum</h3>
+                                    <t t-foreach="chapters" t-as="chapter">
+                                        <div class="card mb-3">
+                                            <div class="card-header" data-toggle="collapse" 
+                                                 t-attf-data-target="#chapter-#{chapter.id}" 
+                                                 style="cursor: pointer;">
+                                                <h5 class="mb-0">
+                                                    <i class="fa fa-folder"/> <t t-esc="chapter.name"/>
+                                                    <small class="text-muted float-right">
+                                                        <t t-esc="len(chapter.lesson_ids)"/> lessons · 
+                                                        <t t-esc="int(chapter.total_duration)"/> min
+                                                    </small>
+                                                </h5>
+                                            </div>
+                                            <div t-attf-id="chapter-#{chapter.id}" class="collapse">
+                                                <ul class="list-group list-group-flush">
+                                                    <t t-foreach="chapter.lesson_ids" t-as="lesson">
+                                                        <li class="list-group-item">
+                                                            <div class="d-flex justify-content-between">
+                                                                <div>
+                                                                    <i t-attf-class="fa fa-#{lesson.content_type == 'video' and 'play-circle' or lesson.content_type == 'document' and 'file-pdf-o' or lesson.content_type == 'quiz' and 'question-circle' or 'file-text-o'}"/>
+                                                                    <t t-esc="lesson.name"/>
+                                                                    <t t-if="lesson.is_preview">
+                                                                        <span class="badge badge-success ml-2">Preview</span>
+                                                                    </t>
+                                                                </div>
+                                                                <small class="text-muted">
+                                                                    <t t-if="lesson.duration > 0">
+                                                                        <t t-esc="lesson.duration"/> min
+                                                                    </t>
+                                                                </small>
+                                                            </div>
+                                                        </li>
+                                                    </t>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <!-- Instructor Tab -->
+                                <div class="tab-pane fade" id="instructor">
+                                    <h3>Meet Your Instructor</h3>
+                                    <div class="media">
+                                        <img t-att-src="image_data_uri(instructor.image_128)" 
+                                             class="mr-3 rounded-circle" alt="Instructor" 
+                                             style="width: 80px; height: 80px;"/>
+                                        <div class="media-body">
+                                            <h5 class="mt-0"><t t-esc="instructor.name"/></h5>
+                                            <a t-attf-href="/instructor/#{instructor.id}">
+                                                View Profile
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="col-md-4">
+                            <t t-if="related_courses">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Related Courses</h5>
+                                    </div>
+                                    <div class="list-group list-group-flush">
+                                        <t t-foreach="related_courses" t-as="related">
+                                            <a t-attf-href="/course/#{related.id}" class="list-group-item list-group-item-action">
+                                                <h6 class="mb-1"><t t-esc="related.name"/></h6>
+                                                <small class="text-muted">
+                                                    <i class="fa fa-users"/> <t t-esc="related.enrollment_count"/> students
+                                                </small>
+                                            </a>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Course Not Found -->
+    <template id="course_not_found" name="Course Not Found">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="container my-5 text-center">
+                    <h1>Course Not Found</h1>
+                    <p class="lead">The course you're looking for is not available or has been unpublished.</p>
+                    <a href="/courses" class="btn btn-primary">Browse Courses</a>
+                </section>
+            </div>
+        </t>
+    </template>
+
+</odoo>

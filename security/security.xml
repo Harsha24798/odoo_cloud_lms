@@ -381,5 +381,63 @@
             <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
         </record>
 
+        <!-- ========== FORUM POST RECORD RULES ========== -->
+
+        <!-- Students/Instructors: Forum posts for enrolled courses -->
+        <record id="lms_forum_post_user_rule" model="ir.rule">
+            <field name="name">User: Forum Posts for Enrolled Courses</field>
+            <field name="model_id" ref="model_lms_forum_post"/>
+            <field name="domain_force">[
+                '|',
+                    ('course_id.enrollment_ids.student_id', '=', user.id),
+                    ('course_id.instructor_id', '=', user.id)
+            ]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student')), (4, ref('group_lms_instructor'))]"/>
+        </record>
+
+        <!-- Managers: All forum posts -->
+        <record id="lms_forum_post_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Forum Posts</field>
+            <field name="model_id" ref="model_lms_forum_post"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
+        <!-- ========== FORUM REPLY RECORD RULES ========== -->
+
+        <!-- Students/Instructors: Forum replies for accessible posts -->
+        <record id="lms_forum_reply_user_rule" model="ir.rule">
+            <field name="name">User: Forum Replies for Accessible Posts</field>
+            <field name="model_id" ref="model_lms_forum_reply"/>
+            <field name="domain_force">[
+                '|',
+                    ('post_id.course_id.enrollment_ids.student_id', '=', user.id),
+                    ('post_id.course_id.instructor_id', '=', user.id)
+            ]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student')), (4, ref('group_lms_instructor'))]"/>
+        </record>
+
+        <!-- Managers: All forum replies -->
+        <record id="lms_forum_reply_manager_rule" model="ir.rule">
+            <field name="name">Manager: All Forum Replies</field>
+            <field name="model_id" ref="model_lms_forum_reply"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_manager'))]"/>
+        </record>
+
+        <!-- ========== FORUM TAG RECORD RULES ========== -->
+
+        <!-- Everyone: Read all tags -->
+        <record id="lms_forum_tag_all_rule" model="ir.rule">
+            <field name="name">All: Read Forum Tags</field>
+            <field name="model_id" ref="model_lms_forum_tag"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_lms_student')), (4, ref('group_lms_instructor'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
     </data>
 </odoo>

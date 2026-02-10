@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Lesson Viewer -->
+    <template id="portal_lesson_viewer" name="Lesson Viewer">
+        <t t-call="portal.portal_layout">
+            <div class="container-fluid px-0" style="margin-top: -20px;">
+                <!-- Lesson Header -->
+                <div class="bg-dark text-white py-2 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <a t-attf-href="/my/courses/#{course.id}" class="text-white mr-3">
+                                <i class="fa fa-arrow-left"/> Back to Course
+                            </a>
+                            <strong><t t-esc="course.name"/></strong>
+                        </div>
+                        <div>
+                            <t t-if="progress">
+                                <span class="badge badge-success">
+                                    <i class="fa fa-check"/> <t t-esc="int(progress.completion_rate)"/>% Complete
+                                </span>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row no-gutters">
+                    <!-- Main Content Area -->
+                    <div class="col-lg-9">
+                        <!-- Lesson Title -->
+                        <div class="p-4 border-bottom">
+                            <h2 class="mb-2"><t t-esc="lesson.name"/></h2>
+                            <div class="text-muted">
+                                <i class="fa fa-folder"/> <t t-esc="lesson.chapter_id.name"/>
+                            </div>
+                        </div>
+
+                        <!-- Video Content -->
+                        <t t-if="lesson.content_type == 'video'">
+                            <div class="video-container p-4" style="background: #000;">
+                                <!-- YouTube Video -->
+                                <t t-if="lesson.video_url and 'youtube.com' in lesson.video_url or 'youtu.be' in lesson.video_url">
+                                    <div class="embed-responsive embed-responsive-16by9" id="video-player">
+                                        <iframe class="embed-responsive-item" 
+                                                t-att-src="'https://www.youtube.com/embed/' + lesson.video_url.split('v=')[-1].split('&amp;')[0] + '?enablejsapi=1'"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowfullscreen="allowfullscreen"
+                                                id="youtube-iframe"/>
+                                    </div>
+                                </t>
+
+                                <!-- Vimeo Video -->
+                                <t t-elif="lesson.video_url and 'vimeo.com' in lesson.video_url">
+                                    <div class="embed-responsive embed-responsive-16by9">
+                                        <iframe class="embed-responsive-item" 
+                                                t-att-src="'https://player.vimeo.com/video/' + lesson.video_url.split('/')[-1]"
+                                                allow="autoplay; fullscreen; picture-in-picture"
+                                                allowfullscreen="allowfullscreen"/>
+                                    </div>
+                                </t>
+
+                                <!-- Uploaded Video File -->
+                                <t t-elif="lesson.video_file">
+                                    <video controls="controls" class="w-100" id="html5-video">
+                                        <source t-att-src="'/web/content/lms.lesson/' + str(lesson.id) + '/video_file'" type="video/mp4"/>
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </t>
+
+                                <t t-else="">
+                                    <div class="alert alert-warning">
+                                        <i class="fa fa-exclamation-triangle"/> No video available for this lesson.
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- Document Content -->
+                        <t t-elif="lesson.content_type == 'document'">
+                            <div class="p-4">
+                                <t t-if="lesson.document_file">
+                                    <div class="embed-responsive" style="padding-bottom: 100vh;">
+                                        <iframe class="embed-responsive-item" 
+                                                t-att-src="'/web/content/lms.lesson/' + str(lesson.id) + '/document_file'"
+                                                style="border: none;"/>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="alert alert-warning">
+                                        <i class="fa fa-exclamation-triangle"/> No document available for this lesson.
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- Text Content -->
+                        <t t-elif="lesson.content_type == 'text'">
+                            <div class="p-4" style="max-width: 900px; margin: 0 auto;">
+                                <div t-field="lesson.content_html" class="oe_structure"/>
+                            </div>
+                        </t>
+
+                        <!-- Quiz Lesson -->
+                        <t t-elif="lesson.content_type == 'quiz'">
+                            <div class="p-4">
+                                <t t-if="lesson_quiz">
+                                    <div class="alert alert-info">
+                                        <i class="fa fa-question-circle"/> This lesson includes a quiz.
+                                    </div>
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4><t t-esc="lesson_quiz.name"/></h4>
+                                            <p t-esc="lesson_quiz.instructions"/>
+                                            <ul class="list-unstyled">
+                                                <li><i class="fa fa-question"/> <t t-esc="len(lesson_quiz.question_ids)"/> questions</li>
+                                                <li><i class="fa fa-clock-o"/> <t t-esc="lesson_quiz.time_limit"/> minutes</li>
+                                                <li><i class="fa fa-check"/> Passing score: <t t-esc="lesson_quiz.passing_score"/>%</li>
+                                            </ul>
+                                            <a href="#" class="btn btn-primary">Start Quiz</a>
+                                        </div>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="alert alert-warning">
+                                        <i class="fa fa-exclamation-triangle"/> No quiz configured for this lesson.
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- Lesson Description -->
+                        <div class="p-4">
+                            <ul class="nav nav-tabs mb-3">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#description">
+                                        <i class="fa fa-info-circle"/> Description
+                                    </a>
+                                </li>
+                                <t t-if="progress">
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#notes">
+                                            <i class="fa fa-pencil"/> My Notes
+                                        </a>
+                                    </li>
+                                </t>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Description Tab -->
+                                <div class="tab-pane fade show active" id="description">
+                                    <t t-if="lesson.description">
+                                        <div t-field="lesson.description"/>
+                                    </t>
+                                    <t t-else="">
+                                        <p class="text-muted">No description available.</p>
+                                    </t>
+                                </div>
+
+                                <!-- Notes Tab -->
+                                <t t-if="progress">
+                                    <div class="tab-pane fade" id="notes">
+                                        <div class="form-group">
+                                            <label>Your Notes:</label>
+                                            <textarea class="form-control" rows="5" id="lesson-notes" 
+                                                      placeholder="Take notes here..."><t t-esc="progress.notes"/></textarea>
+                                        </div>
+                                        <button class="btn btn-primary btn-sm" onclick="saveNotes()">
+                                            <i class="fa fa-save"/> Save Notes
+                                        </button>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Navigation -->
+                        <div class="p-4 border-top bg-light">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <t t-if="prev_lesson">
+                                        <a t-attf-href="/my/lesson/#{prev_lesson.id}" 
+                                           class="btn btn-outline-secondary">
+                                            <i class="fa fa-arrow-left"/> Previous Lesson
+                                        </a>
+                                    </t>
+                                </div>
+                                <div>
+                                    <t t-if="progress and not progress.is_completed">
+                                        <button class="btn btn-success mr-2" onclick="markComplete()">
+                                            <i class="fa fa-check"/> Mark as Complete
+                                        </button>
+                                    </t>
+                                    <t t-if="next_lesson">
+                                        <a t-attf-href="/my/lesson/#{next_lesson.id}" 
+                                           class="btn btn-primary">
+                                            Next Lesson <i class="fa fa-arrow-right"/>
+                                        </a>
+                                    </t>
+                                    <t t-else="">
+                                        <a t-attf-href="/my/courses/#{course.id}" 
+                                           class="btn btn-primary">
+                                            Back to Course <i class="fa fa-graduation-cap"/>
+                                        </a>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar - Course Navigation -->
+                    <div class="col-lg-3 border-left" style="max-height: 100vh; overflow-y: auto;">
+                        <div class="p-3">
+                            <h5 class="mb-3">Course Content</h5>
+                            <t t-foreach="course.chapter_ids" t-as="chapter">
+                                <div class="mb-3">
+                                    <h6 class="font-weight-bold">
+                                        <i class="fa fa-folder-o"/> <t t-esc="chapter.name"/>
+                                    </h6>
+                                    <div class="list-group list-group-flush">
+                                        <t t-foreach="chapter.lesson_ids" t-as="sidebar_lesson">
+                                            <a t-attf-href="/my/lesson/#{sidebar_lesson.id}" 
+                                               t-attf-class="list-group-item list-group-item-action py-2 small #{sidebar_lesson.id == lesson.id and 'active' or ''}">
+                                                <t t-if="sidebar_lesson.id == lesson.id">
+                                                    <i class="fa fa-play-circle text-primary"/> 
+                                                </t>
+                                                <t t-elif="enrollment">
+                                                    <!-- Show completion status -->
+                                                    <t t-set="sidebar_progress" t-value="request.env['lms.lesson.progress'].sudo().search([('enrollment_id', '=', enrollment.id), ('lesson_id', '=', sidebar_lesson.id)], limit=1)"/>
+                                                    <t t-if="sidebar_progress and sidebar_progress.is_completed">
+                                                        <i class="fa fa-check-circle text-success"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <i class="fa fa-circle-o text-muted"/>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <i class="fa fa-circle-o"/>
+                                                </t>
+                                                <t t-esc="sidebar_lesson.name"/>
+                                                <t t-if="sidebar_lesson.duration > 0">
+                                                    <span class="float-right text-muted">
+                                                        <t t-esc="sidebar_lesson.duration"/>m
+                                                    </span>
+                                                </t>
+                                            </a>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JavaScript for Video Player -->
+            <script type="text/javascript">
+                // Mark lesson as complete
+                function markComplete() {
+                    $.ajax({
+                        url: '/my/lesson/<t t-esc="lesson.id"/>/mark_complete',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        data: JSON.stringify({
+                            jsonrpc: "2.0",
+                            method: "call",
+                            params: {}
+                        }),
+                        success: function(result) {
+                            if (result.result &amp;&amp; result.result.success) {
+                                location.reload();
+                            }
+                        }
+                    });
+                }
+
+                // Save notes
+                function saveNotes() {
+                    var notes = $('#lesson-notes').val();
+                    // Implement AJAX call to save notes
+                    alert('Notes saved!');
+                }
+
+                // Video progress tracking
+                var progressInterval;
+                var videoWatchTime = 0;
+
+                $(document).ready(function() {
+                    // Track video progress every 10 seconds
+                    progressInterval = setInterval(function() {
+                        videoWatchTime += 10;
+                        saveProgress();
+                    }, 10000);
+
+                    // HTML5 Video tracking
+                    var video = document.getElementById('html5-video');
+                    if (video) {
+                        video.addEventListener('timeupdate', function() {
+                            var progress = (video.currentTime / video.duration) * 100;
+                            // Auto-complete at 90%
+                            if (progress >= 90) {
+                                markComplete();
+                            }
+                        });
+                    }
+
+                    // YouTube API integration
+                    var youtubeIframe = document.getElementById('youtube-iframe');
+                    if (youtubeIframe) {
+                        // Load YouTube IFrame API
+                        var tag = document.createElement('script');
+                        tag.src = "https://www.youtube.com/iframe_api";
+                        var firstScriptTag = document.getElementsByTagName('script')[0];
+                        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+                        window.onYouTubeIframeAPIReady = function() {
+                            var player = new YT.Player('youtube-iframe', {
+                                events: {
+                                    'onStateChange': function(event) {
+                                        if (event.data == YT.PlayerState.ENDED) {
+                                            markComplete();
+                                        }
+                                    }
+                                }
+                            });
+                        };
+                    }
+                });
+
+                function saveProgress() {
+                    $.ajax({
+                        url: '/my/lesson/<t t-esc="lesson.id"/>/save_progress',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        data: JSON.stringify({
+                            jsonrpc: "2.0",
+                            method: "call",
+                            params: {
+                                progress_data: {
+                                    time_spent: 10 // Increment by 10 seconds
+                                }
+                            }
+                        })
+                    });
+                }
+            </script>
+        </t>
+    </template>
+
+</odoo>

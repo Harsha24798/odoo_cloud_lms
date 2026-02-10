@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Include Portal CSS and JS -->
+    <template id="assets_frontend" name="LMS Portal Assets" inherit_id="web.assets_frontend">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/css" href="/cloud_lms/static/src/css/portal.css"/>
+            <script type="text/javascript" src="/cloud_lms/static/src/js/portal.js"></script>
+        </xpath>
+    </template>
+
+</odoo>

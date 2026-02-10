@@ -31,6 +31,7 @@
         'mail',           # Messaging/chatter functionality
         'web',            # Web interface
         'portal',         # Student/instructor portal access
+        'website',        # Public website for course catalog
     ],
     'data': [
         # Security files (MUST be first!)
@@ -53,6 +54,13 @@
         'views/quiz_attempt_view.xml',
         'views/certificate_template_view.xml',
         'views/certificate_view.xml',
+        
+        # Portal & Website Templates (Phase 10)
+        # 'views/assets.xml',  # Temporarily disabled - assets not loading yet
+        'views/portal_templates.xml',
+        'views/course_templates.xml',
+        'views/lesson_templates.xml',
+        'views/forum_templates.xml',
         
         # Reports (must be before email templates that reference them)
         'reports/certificate_report.xml',

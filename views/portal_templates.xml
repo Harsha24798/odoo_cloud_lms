@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Portal Home - Add LMS Section -->
+    <template id="portal_my_home_menu_lms" name="Portal My Home Menu - LMS" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Courses</t>
+                <t t-set="url" t-value="'/my/courses'"/>
+                <t t-set="placeholder_count" t-value="'enrollment_count'"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Certificates</t>
+                <t t-set="url" t-value="'/my/certificates'"/>
+                <t t-set="placeholder_count" t-value="'certificate_count'"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Teaching</t>
+                <t t-set="url" t-value="'/my/teaching'"/>
+                <t t-set="text">Manage your courses</t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Student: My Courses List -->
+    <template id="portal_my_courses" name="My Courses">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Courses</t>
+            </t>
+
+            <div class="container mt-3">
+                <!-- Status Filter Tabs -->
+                <ul class="nav nav-pills mb-4">
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'' if status == 'all' else 'active'}" 
+                           t-attf-href="/my/courses?status=all">
+                            All (<t t-esc="len(enrollments)"/>)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'' if status == 'enrolled' else 'active'}" 
+                           t-attf-href="/my/courses?status=enrolled">
+                            Enrolled (<t t-esc="len(enrolled)"/>)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'' if status == 'in_progress' else 'active'}" 
+                           t-attf-href="/my/courses?status=in_progress">
+                            In Progress (<t t-esc="len(in_progress)"/>)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'' if status == 'completed' else 'active'}" 
+                           t-attf-href="/my/courses?status=completed">
+                            Completed (<t t-esc="len(completed)"/>)
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Course Cards -->
+                <t t-if="not enrollments">
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle"/> You are not enrolled in any courses yet.
+                        <a href="/courses" class="alert-link">Browse courses</a>
+                    </div>
+                </t>
+
+                <div class="row">
+                    <t t-foreach="enrollments" t-as="enrollment">
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100">
+                                <t t-if="enrollment.course_id.image_1920">
+                                    <img t-att-src="image_data_uri(enrollment.course_id.image_1920)" 
+                                         class="card-img-top" alt="Course image"
+                                         style="height: 200px; object-fit: cover;"/>
+                                </t>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">
+                                        <a t-attf-href="/my/courses/#{enrollment.course_id.id}">
+                                            <t t-esc="enrollment.course_id.name"/>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text text-muted small">
+                                        <t t-esc="enrollment.course_id.short_description[:100]"/>...
+                                    </p>
+                                    
+                                    <!-- Progress Bar -->
+                                    <div class="mb-2">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 t-attf-style="width: #{enrollment.completion_rate}%"
+                                                 t-att-aria-valuenow="enrollment.completion_rate"
+                                                 aria-valuemin="0" aria-valuemax="100"/>
+                                        </div>
+                                        <small class="text-muted">
+                                            <t t-esc="int(enrollment.completion_rate)"/>% Complete
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="mt-auto">
+                                        <a t-attf-href="/my/courses/#{enrollment.course_id.id}" 
+                                           class="btn btn-primary btn-sm">
+                                            Continue Learning
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="card-footer text-muted small">
+                                    <i class="fa fa-clock-o"/> Enrolled <t t-esc="enrollment.enrollment_date.strftime('%b %d, %Y')"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Student: Course Detail View -->
+    <template id="portal_course_detail" name="Course Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <div class="container mt-3">
+                <!-- Course Header -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/my/courses">My Courses</a></li>
+                                <li class="breadcrumb-item active" t-esc="course.name"/>
+                            </ol>
+                        </nav>
+                        <h1 t-esc="course.name"/>
+                        <p class="lead" t-esc="course.short_description"/>
+                    </div>
+                    <div class="col-md-4 text-right">
+                        <div class="card">
+                            <div class="card-body">
+                                <h3 class="mb-0"><t t-esc="int(enrollment.completion_rate)"/>%</h3>
+                                <small class="text-muted">Complete</small>
+                                <div class="progress mt-2" style="height: 10px;">
+                                    <div class="progress-bar bg-success" 
+                                         t-attf-style="width: #{enrollment.completion_rate}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Course Content -->
+                    <div class="col-md-8">
+                        <ul class="nav nav-tabs mb-3" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#content">
+                                    <i class="fa fa-list"/> Content
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#quizzes">
+                                    <i class="fa fa-question-circle"/> Quizzes
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#forum">
+                                    <i class="fa fa-comments"/> Discussion
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- Content Tab -->
+                            <div class="tab-pane fade show active" id="content">
+                                <t t-foreach="chapters" t-as="chapter">
+                                    <div class="card mb-3">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">
+                                                <i class="fa fa-folder"/> <t t-esc="chapter['chapter'].name"/>
+                                            </h5>
+                                            <small class="text-muted">
+                                                <t t-esc="len([l for l in chapter['lessons'] if l['is_completed']])"/> / 
+                                                <t t-esc="len(chapter['lessons'])"/> lessons completed
+                                            </small>
+                                        </div>
+                                        <ul class="list-group list-group-flush">
+                                            <t t-foreach="chapter['lessons']" t-as="lesson_data">
+                                                <li class="list-group-item">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <div>
+                                                            <t t-if="lesson_data['is_completed']">
+                                                                <i class="fa fa-check-circle text-success"/>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <i class="fa fa-circle-o text-muted"/>
+                                                            </t>
+                                                            
+                                                            <a t-attf-href="/my/lesson/#{lesson_data['lesson'].id}" 
+                                                               class="ml-2">
+                                                                <t t-esc="lesson_data['lesson'].name"/>
+                                                            </a>
+                                                            
+                                                            <t t-if="lesson_data['lesson'].content_type == 'video'">
+                                                                <span class="badge badge-primary ml-2">Video</span>
+                                                            </t>
+                                                            <t t-elif="lesson_data['lesson'].content_type == 'document'">
+                                                                <span class="badge badge-info ml-2">Document</span>
+                                                            </t>
+                                                            <t t-elif="lesson_data['lesson'].content_type == 'quiz'">
+                                                                <span class="badge badge-warning ml-2">Quiz</span>
+                                                            </t>
+                                                        </div>
+                                                        <div>
+                                                            <t t-if="lesson_data['lesson'].duration > 0">
+                                                                <small class="text-muted">
+                                                                    <i class="fa fa-clock-o"/> 
+                                                                    <t t-esc="lesson_data['lesson'].duration"/> min
+                                                                </small>
+                                                            </t>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </t>
+                                        </ul>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Quizzes Tab -->
+                            <div class="tab-pane fade" id="quizzes">
+                                <t t-if="not quiz_attempts">
+                                    <p class="text-muted">No quiz attempts yet.</p>
+                                </t>
+                                <div class="list-group">
+                                    <t t-foreach="quiz_attempts" t-as="attempt">
+                                        <div class="list-group-item">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h6><t t-esc="attempt.quiz_id.name"/></h6>
+                                                    <small class="text-muted">
+                                                        Attempted on <t t-esc="attempt.start_date.strftime('%b %d, %Y %H:%M')"/>
+                                                    </small>
+                                                </div>
+                                                <div class="text-right">
+                                                    <h5 t-attf-class="mb-0 #{attempt.passed and 'text-success' or 'text-danger'}">
+                                                        <t t-esc="int(attempt.score)"/>%
+                                                    </h5>
+                                                    <small t-esc="attempt.state"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <!-- Forum Tab -->
+                            <div class="tab-pane fade" id="forum">
+                                <div class="mb-3">
+                                    <a t-attf-href="/my/courses/#{course.id}/forum" 
+                                       class="btn btn-primary">
+                                        <i class="fa fa-plus"/> New Discussion
+                                    </a>
+                                </div>
+                                <div class="list-group">
+                                    <t t-foreach="forum_posts" t-as="post">
+                                        <a t-attf-href="/my/forum/post/#{post.id}" 
+                                           class="list-group-item list-group-item-action">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h6 class="mb-1"><t t-esc="post.title"/></h6>
+                                                    <small class="text-muted">
+                                                        by <t t-esc="post.author_name"/> · 
+                                                        <t t-esc="post.reply_count"/> replies
+                                                    </small>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <t t-esc="post.create_date.strftime('%b %d')"/>
+                                                </small>
+                                            </div>
+                                        </a>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6>Course Info</h6>
+                                <ul class="list-unstyled small">
+                                    <li><i class="fa fa-user"/> Instructor: <t t-esc="course.instructor_id.name"/></li>
+                                    <li><i class="fa fa-book"/> <t t-esc="course.chapter_count"/> Chapters</li>
+                                    <li><i class="fa fa-file-text-o"/> <t t-esc="course.lesson_count"/> Lessons</li>
+                                    <li><i class="fa fa-clock-o"/> <t t-esc="int(course.total_duration / 60)"/> hours</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <t t-if="enrollment.certificate_id">
+                            <div class="card mb-3 border-success">
+                                <div class="card-body text-center">
+                                    <i class="fa fa-certificate fa-3x text-success mb-2"/>
+                                    <h6>Certificate Earned!</h6>
+                                    <a t-attf-href="/my/certificate/#{enrollment.certificate_id.id}/download" 
+                                       class="btn btn-success btn-sm">
+                                        Download Certificate
+                                    </a>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Student: My Certificates -->
+    <template id="portal_my_certificates" name="My Certificates">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Certificates</t>
+            </t>
+
+            <div class="container mt-3">
+                <t t-if="not certificates">
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle"/> You haven't earned any certificates yet.
+                    </div>
+                </t>
+
+                <div class="row">
+                    <t t-foreach="certificates" t-as="certificate">
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fa fa-certificate text-warning"/> 
+                                        <t t-esc="certificate.course_id.name"/>
+                                    </h5>
+                                    <div class="row small mb-3">
+                                        <div class="col-6">
+                                            <strong>Certificate #:</strong><br/>
+                                            <t t-esc="certificate.certificate_number"/>
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Issued:</strong><br/>
+                                            <t t-esc="certificate.issue_date.strftime('%b %d, %Y')"/>
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <strong>Final Score:</strong><br/>
+                                            <t t-esc="certificate.final_score"/>%
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <strong>Total Hours:</strong><br/>
+                                            <t t-esc="int(certificate.total_hours)"/> hours
+                                        </div>
+                                    </div>
+                                    <a t-attf-href="/my/certificate/#{certificate.id}/download" 
+                                       class="btn btn-primary btn-block">
+                                        <i class="fa fa-download"/> Download Certificate
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Instructor: My Teaching Dashboard -->
+    <template id="portal_my_teaching" name="My Teaching">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Teaching</t>
+            </t>
+
+            <div class="container mt-3">
+                <!-- Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h2 class="mb-0"><t t-esc="total_courses"/></h2>
+                                <small class="text-muted">Courses</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h2 class="mb-0"><t t-esc="total_students"/></h2>
+                                <small class="text-muted">Students</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h2 class="mb-0"><t t-esc="total_lessons"/></h2>
+                                <small class="text-muted">Lessons</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h2 class="mb-0 text-warning"><t t-esc="len(pending_grading)"/></h2>
+                                <small class="text-muted">Pending Grading</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Courses -->
+                <h4>My Courses</h4>
+                <div class="row">
+                    <t t-foreach="courses" t-as="course">
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100">
+                                <t t-if="course.image_1920">
+                                    <img t-att-src="image_data_uri(course.image_1920)" 
+                                         class="card-img-top" alt="Course image"
+                                         style="height: 150px; object-fit: cover;"/>
+                                </t>
+                                <div class="card-body">
+                                    <h5 class="card-title"><t t-esc="course.name"/></h5>
+                                    <div class="row small text-muted">
+                                        <div class="col-6">
+                                            <i class="fa fa-users"/> <t t-esc="course.enrollment_count"/> students
+                                        </div>
+                                        <div class="col-6">
+                                            <i class="fa fa-file-text-o"/> <t t-esc="course.lesson_count"/> lessons
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <a t-attf-href="/my/teaching/course/#{course.id}" 
+                                       class="btn btn-sm btn-primary">
+                                        Manage Course
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Instructor: Course Management -->
+    <template id="portal_teaching_course" name="Teaching Course Management">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <div class="container mt-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/my/teaching">My Teaching</a></li>
+                        <li class="breadcrumb-item active" t-esc="course.name"/>
+                    </ol>
+                </nav>
+
+                <h2><t t-esc="course.name"/></h2>
+
+                <!-- Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4><t t-esc="enrolled_count"/></h4>
+                                <small class="text-muted">Enrolled</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4><t t-esc="in_progress_count"/></h4>
+                                <small class="text-muted">In Progress</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4><t t-esc="completed_count"/></h4>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="text-warning"><t t-esc="len(pending_grading)"/></h4>
+                                <small class="text-muted">Pending Grading</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#students">Students</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#grading">Pending Grading</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#discussions">Discussions</a>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Students Tab -->
+                    <div class="tab-pane fade show active" id="students">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Enrolled</th>
+                                    <th>Progress</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="enrollments" t-as="enrollment">
+                                    <tr>
+                                        <td><t t-esc="enrollment.student_id.name"/></td>
+                                        <td><t t-esc="enrollment.enrollment_date.strftime('%b %d, %Y')"/></td>
+                                        <td>
+                                            <div class="progress" style="height: 20px; width: 100px;">
+                                                <div class="progress-bar" 
+                                                     t-attf-style="width: #{enrollment.completion_rate}%">
+                                                    <t t-esc="int(enrollment.completion_rate)"/>%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span t-attf-class="badge badge-#{enrollment.state == 'completed' and 'success' or enrollment.state == 'in_progress' and 'primary' or 'secondary'}">
+                                                <t t-esc="enrollment.state"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Grading Tab -->
+                    <div class="tab-pane fade" id="grading">
+                        <t t-if="not pending_grading">
+                            <p class="text-muted">No quiz attempts pending grading.</p>
+                        </t>
+                        <div class="list-group">
+                            <t t-foreach="pending_grading" t-as="attempt">
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6><t t-esc="attempt.student_id.name"/> - <t t-esc="attempt.quiz_id.name"/></h6>
+                                            <small class="text-muted">
+                                                Submitted <t t-esc="attempt.end_date.strftime('%b %d, %Y %H:%M')"/>
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <a href="#" class="btn btn-sm btn-primary">Grade Now</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Discussions Tab -->
+                    <div class="tab-pane fade" id="discussions">
+                        <div class="list-group">
+                            <t t-foreach="forum_posts" t-as="post">
+                                <a t-attf-href="/my/forum/post/#{post.id}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6><t t-esc="post.title"/></h6>
+                                            <small class="text-muted">
+                                                by <t t-esc="post.author_name"/> · <t t-esc="post.reply_count"/> replies
+                                            </small>
+                                        </div>
+                                        <small><t t-esc="post.create_date.strftime('%b %d')"/></small>
+                                    </div>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Course Forum List -->
+    <template id="portal_course_forum" name="Course Forum">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/my/courses">My Courses</a></li>
+                        <li class="breadcrumb-item"><a t-attf-href="/my/courses/#{course.id}"><t t-esc="course.name"/></a></li>
+                        <li class="breadcrumb-item active">Discussion Forum</li>
+                    </ol>
+                </nav>
+
+                <div class="row">
+                    <!-- Main Forum Area -->
+                    <div class="col-md-9">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2><i class="fa fa-comments"/> Discussion Forum</h2>
+                            <button class="btn btn-primary" data-toggle="modal" data-target="#newPostModal">
+                                <i class="fa fa-plus"/> New Discussion
+                            </button>
+                        </div>
+
+                        <!-- Filter Tabs -->
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <a t-attf-class="nav-link #{post_type == 'all' and 'active' or ''}" 
+                                   t-attf-href="/my/courses/#{course.id}/forum?type=all">
+                                    All
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a t-attf-class="nav-link #{post_type == 'question' and 'active' or ''}" 
+                                   t-attf-href="/my/courses/#{course.id}/forum?type=question">
+                                    Questions
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a t-attf-class="nav-link #{post_type == 'discussion' and 'active' or ''}" 
+                                   t-attf-href="/my/courses/#{course.id}/forum?type=discussion">
+                                    Discussions
+                                </a>
+                            </li>
+                            <t t-if="is_instructor">
+                                <li class="nav-item">
+                                    <a t-attf-class="nav-link #{post_type == 'announcement' and 'active' or ''}" 
+                                       t-attf-href="/my/courses/#{course.id}/forum?type=announcement">
+                                        Announcements
+                                    </a>
+                                </li>
+                            </t>
+                        </ul>
+
+                        <!-- Forum Posts -->
+                        <t t-if="not posts">
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle"/> No discussions yet. Be the first to start a conversation!
+                            </div>
+                        </t>
+
+                        <div class="list-group">
+                            <t t-foreach="posts" t-as="post">
+                                <a t-attf-href="/my/forum/post/#{post.id}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100">
+                                        <!-- Avatar -->
+                                        <div class="mr-3">
+                                            <t t-if="post.author_avatar">
+                                                <img t-att-src="image_data_uri(post.author_avatar)" 
+                                                     class="rounded-circle" width="40" height="40" 
+                                                     alt="Avatar"/>
+                                            </t>
+                                            <t t-else="">
+                                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" 
+                                                     style="width: 40px; height: 40px;">
+                                                    <t t-esc="post.author_name[0]"/>
+                                                </div>
+                                            </t>
+                                        </div>
+
+                                        <!-- Post Content -->
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        <t t-if="post.is_pinned">
+                                                            <i class="fa fa-thumb-tack text-warning"/>
+                                                        </t>
+                                                        <t t-if="post.is_locked">
+                                                            <i class="fa fa-lock text-danger"/>
+                                                        </t>
+                                                        <t t-if="post.post_type == 'question' and post.is_resolved">
+                                                            <i class="fa fa-check-circle text-success"/>
+                                                        </t>
+                                                        <t t-esc="post.title"/>
+                                                    </h6>
+                                                    <p class="mb-1 small text-muted">
+                                                        <t t-esc="post.author_name"/> · 
+                                                        <t t-esc="post.create_date.strftime('%b %d, %Y %H:%M')"/>
+                                                        <t t-if="post.tag_ids">
+                                                            · 
+                                                            <t t-foreach="post.tag_ids[:3]" t-as="tag">
+                                                                <span t-attf-class="badge badge-secondary">
+                                                                    <t t-esc="tag.name"/>
+                                                                </span>
+                                                            </t>
+                                                        </t>
+                                                    </p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <span t-attf-class="badge badge-#{post.post_type == 'question' and 'warning' or post.post_type == 'announcement' and 'danger' or 'info'}">
+                                                        <t t-esc="post.post_type"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-2 small">
+                                                <span class="mr-3">
+                                                    <i class="fa fa-comment"/> <t t-esc="post.reply_count"/> replies
+                                                </span>
+                                                <span class="mr-3">
+                                                    <i class="fa fa-eye"/> <t t-esc="post.view_count"/> views
+                                                </span>
+                                                <span>
+                                                    <i class="fa fa-heart"/> <t t-esc="post.like_count"/> likes
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="col-md-3">
+                        <!-- Search -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <form method="get">
+                                    <input type="text" name="search" class="form-control" 
+                                           placeholder="Search discussions..." t-att-value="search"/>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Popular Tags -->
+                        <t t-if="tags">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Popular Tags</h6>
+                                </div>
+                                <div class="card-body">
+                                    <t t-foreach="tags[:10]" t-as="tag">
+                                        <a t-attf-href="/my/courses/#{course. id}/forum?tag=#{tag.id}" 
+                                           t-attf-class="badge badge-#{tag.id == selected_tag and 'primary' or 'secondary'} m-1">
+                                            <t t-esc="tag.name"/>
+                                        </a>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Post Modal -->
+            <div class="modal fade" id="newPostModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form method="post" action="/my/forum/post/create">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="course_id" t-att-value="course.id"/>
+                            
+                            <div class="modal-header">
+                                <h5 class="modal-title">New Discussion</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>×</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>Type</label>
+                                    <select name="post_type" class="form-control" required="required">
+                                        <option value="discussion">Discussion</option>
+                                        <option value="question">Question</option>
+                                        <t t-if="is_instructor">
+                                            <option value="announcement">Announcement</option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Title</label>
+                                    <input type="text" name="title" class="form-control" 
+                                           placeholder="Enter a descriptive title..." required="required"/>
+                                </div>
+                                <div class="form-group">
+                                    <label>Content</label>
+                                    <textarea name="content" class="form-control" rows="6" 
+                                              placeholder="Describe your discussion or question..." required="required"/>
+                                </div>
+                                <div class="form-group">
+                                    <label>Related to Lesson (Optional)</label>
+                                    <select name="lesson_id" class="form-control">
+                                        <option value="">None</option>
+                                        <t t-foreach="course.chapter_ids" t-as="chapter">
+                                            <optgroup t-att-label="chapter.name">
+                                                <t t-foreach="chapter.lesson_ids" t-as="lesson">
+                                                    <option t-att-value="lesson.id"><t t-esc="lesson.name"/></option>
+                                                </t>
+                                            </optgroup>
+                                        </t>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Post Discussion</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Forum Post Detail -->
+    <template id="portal_forum_post" name="Forum Post Detail">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-3">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/my/courses">My Courses</a></li>
+                        <li class="breadcrumb-item"><a t-attf-href="/my/courses/#{course.id}"><t t-esc="course.name"/></a></li>
+                        <li class="breadcrumb-item"><a t-attf-href="/my/courses/#{course.id}/forum">Forum</a></li>
+                        <li class="breadcrumb-item active">Post</li>
+                    </ol>
+                </nav>
+
+                <div class="row">
+                    <div class="col-md-9">
+                        <!-- Original Post -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span t-attf-class="badge badge-#{post.post_type == 'question' and 'warning' or post.post_type == 'announcement' and 'danger' or 'info'}">
+                                            <t t-esc="post.post_type"/>
+                                        </span>
+                                        <t t-if="post.is_resolved">
+                                            <span class="badge badge-success">
+                                                <i class="fa fa-check-circle"/> Resolved
+                                            </span>
+                                        </t>
+                                        <t t-if="post.is_pinned">
+                                            <span class="badge badge-warning">
+                                                <i class="fa fa-thumb-tack"/> Pinned
+                                            </span>
+                                        </t>
+                                    </div>
+                                    <div>
+                                        <t t-if="is_instructor">
+                                            <button class="btn btn-sm btn-outline-warning" onclick="togglePin()">
+                                                <i class="fa fa-thumb-tack"/> Pin/Unpin
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="toggleLock()">
+                                                <i class="fa fa-lock"/> Lock/Unlock
+                                            </button>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="mb-3"><t t-esc="post.title"/></h3>
+                                
+                                <!-- Author Info -->
+                                <div class="media mb-3">
+                                    <t t-if="post.author_avatar">
+                                        <img t-att-src="image_data_uri(post.author_avatar)" 
+                                             class="mr-3 rounded-circle" width="50" height="50" 
+                                             alt="Avatar"/>
+                                    </t>
+                                    <div class="media-body">
+                                        <h6 class="mt-0"><t t-esc="post.author_name"/></h6>
+                                        <small class="text-muted">
+                                            Posted on <t t-esc="post.create_date.strftime('%b %d, %Y %H:%M')"/>
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <!-- Post Content -->
+                                <div t-raw="post.content"/>
+
+                                <!-- Tags -->
+                                <t t-if="post.tag_ids">
+                                    <div class="mt-3">
+                                        <t t-foreach="post.tag_ids" t-as="tag">
+                                            <span class="badge badge-secondary mr-1">
+                                                <t t-esc="tag.name"/>
+                                            </span>
+                                        </t>
+                                    </div>
+                                </t>
+
+                                <!-- Like Button -->
+                                <div class="mt-3">
+                                    <button t-attf-class="btn btn-sm btn-#{post.has_liked and 'primary' or 'outline-primary'}" 
+                                            t-attf-onclick="togglePostLike(#{post.id})">
+                                        <i class="fa fa-heart"/> <span id="post-likes"><t t-esc="post.like_count"/></span> Likes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Replies -->
+                        <h4 class="mb-3">
+                            <t t-esc="len(replies)"/> Replies
+                            <t t-if="post.is_locked">
+                                <span class="badge badge-danger">Locked</span>
+                            </t>
+                        </h4>
+
+                        <t t-foreach="replies" t-as="reply">
+                            <div t-attf-class="card mb-3 #{reply.is_best_answer and 'border-success' or ''}">
+                                <div class="card-body">
+                                    <t t-if="reply.is_best_answer">
+                                        <div class="alert alert-success py-1 px-2 mb-2">
+                                            <i class="fa fa-check-circle"/> Best Answer
+                                        </div>
+                                    </t>
+
+                                    <!-- Author Info -->
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <div class="media">
+                                            <t t-if="reply.author_avatar">
+                                                <img t-att-src="image_data_uri(reply.author_avatar)" 
+                                                     class="mr-2 rounded-circle" width="40" height="40" 
+                                                     alt="Avatar"/>
+                                            </t>
+                                            <div class="media-body">
+                                                <h6 class="mt-0 mb-0"><t t-esc="reply.author_name"/></h6>
+                                                <small class="text-muted">
+                                                    <t t-esc="reply.create_date.strftime('%b %d, %Y %H:%M')"/>
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <t t-if="is_instructor and not reply.is_best_answer and post.post_type == 'question'">
+                                                <button class="btn btn-sm btn-success" 
+                                                        t-attf-onclick="markBestAnswer(#{reply.id})">
+                                                    <i class="fa fa-check"/> Mark as Best
+                                                </button>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <!-- Reply Content -->
+                                    <div t-raw="reply.content"/>
+
+                                    <!-- Like Button -->
+                                    <div class="mt-2">
+                                        <button t-attf-class="btn btn-sm btn-#{reply.has_liked and 'primary' or 'outline-primary'}" 
+                                                t-attf-onclick="toggleReplyLike(#{reply.id})">
+                                            <i class="fa fa-heart"/> <span t-attf-id="reply-likes-#{reply.id}"><t t-esc="reply.like_count"/></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Reply Form -->
+                        <t t-if="not post.is_locked">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Post a Reply</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="post" action="/my/forum/reply/create">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="post_id" t-att-value="post.id"/>
+                                        <div class="form-group">
+                                            <textarea name="content" class="form-control" rows="4" 
+                                                      placeholder="Write your reply..." required="required"/>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fa fa-reply"/> Post Reply
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="alert alert-warning">
+                                <i class="fa fa-lock"/> This discussion is locked. No new replies can be posted.
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Post Stats</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li><i class="fa fa-eye"/> <t t-esc="post.view_count"/> views</li>
+                                    <li><i class="fa fa-comment"/> <t t-esc="post.reply_count"/> replies</li>
+                                    <li><i class="fa fa-heart"/> <t t-esc="post.like_count"/> likes</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <t t-if="post.lesson_id">
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Related Lesson</h6>
+                                </div>
+                                <div class="card-body">
+                                    <a t-attf-href="/my/lesson/#{post.lesson_id.id}">
+                                        <t t-esc="post.lesson_id.name"/>
+                                    </a>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JavaScript for AJAX actions -->
+            <script type="text/javascript">
+                function togglePostLike(postId) {
+                    $.ajax({
+                        url: '/my/forum/post/' + postId + '/like',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        data: JSON.stringify({
+                            jsonrpc: "2.0",
+                            method: "call",
+                            params: {}
+                        }),
+                        success: function(result) {
+                            if (result.result &amp;&amp; result.result.success) {
+                                $('#post-likes').text(result.result.like_count);
+                                location.reload();
+                            }
+                        }
+                    });
+                }
+
+                function toggleReplyLike(replyId) {
+                    $.ajax({
+                        url: '/my/forum/reply/' + replyId + '/like',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        data: JSON.stringify({
+                            jsonrpc: "2.0",
+                            method: "call",
+                            params: {}
+                        }),
+                        success: function(result) {
+                            if (result.result &amp;&amp; result.result.success) {
+                                $('#reply-likes-' + replyId).text(result.result.like_count);
+                                location.reload();
+                            }
+                        }
+                    });
+                }
+
+                function togglePin() {
+                    // Implement pin/unpin action
+                    location.reload();
+                }
+
+                function toggleLock() {
+                    // Implement lock/unlock action
+                    location.reload();
+                }
+
+                function markBestAnswer(replyId) {
+                    // Implement mark as best answer
+                    location.reload();
+                }
+            </script>
+        </t>
+    </template>
+
+</odoo>

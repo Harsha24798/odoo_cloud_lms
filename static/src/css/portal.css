@@ -1,0 +1,308 @@
+/* EduFlow LMS Portal Styles */
+
+/* General Portal Styles */
+.lms-portal-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.lms-portal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Course Card Styles */
+.course-card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.course-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transform: translateY(-3px);
+}
+
+.course-card-img {
+    height: 180px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.course-card:hover .course-card-img {
+    transform: scale(1.05);
+}
+
+/* Progress Bar Styles */
+.lms-progress {
+    height: 8px;
+    border-radius: 10px;
+    background-color: #e9ecef;
+}
+
+.lms-progress-bar {
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+/* Video Player Styles */
+.video-container {
+    position: relative;
+    background: #000;
+}
+
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.video-container:hover .video-overlay {
+    opacity: 1;
+}
+
+/* Lesson Navigation */
+.lesson-nav-item {
+    padding: 10px 15px;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+}
+
+.lesson-nav-item:hover {
+    background-color: #f8f9fa;
+    border-left-color: #007bff;
+}
+
+.lesson-nav-item.active {
+    background-color: #e7f3ff;
+    border-left-color: #007bff;
+    font-weight: 600;
+}
+
+.lesson-nav-item .completion-icon {
+    width: 20px;
+    display: inline-block;
+}
+
+/* Forum Styles */
+.forum-post-card {
+    transition: background-color 0.2s;
+}
+
+.forum-post-card:hover {
+    background-color: #f8f9fa;
+}
+
+.forum-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.forum-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    margin: 2px;
+    border-radius: 15px;
+    font-size: 12px;
+    background-color: #e9ecef;
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.forum-tag:hover {
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+}
+
+.forum-tag.active {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Badge Styles */
+.badge-completed {
+    background-color: #28a745;
+}
+
+.badge-in-progress {
+    background-color: #ffc107;
+}
+
+.badge-not-started {
+    background-color: #6c757d;
+}
+
+/* Certificate Styles */
+.certificate-card {
+    border: 2px solid #ffc107;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+}
+
+.certificate-icon {
+    font-size: 3rem;
+    color: #ffc107;
+}
+
+/* Instructor Dashboard */
+.stat-card {
+    border-left: 4px solid #007bff;
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #007bff;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .course-card-img {
+        height: 150px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .video-container {
+        margin: 0 -15px;
+    }
+}
+
+/* Loading Animations */
+.lms-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0,0,0,.1);
+    border-radius: 50%;
+    border-top-color: #007bff;
+    animation: spin 0.8s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Button Enhancements */
+.btn-enroll {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-enroll:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+    color: white;
+}
+
+/* Quiz Badge */
+.quiz-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ffc107;
+    color: #000;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Tooltip Styles */
+.lms-tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.lms-tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: #555;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -60px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.lms-tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Scrollbar Styling */
+.lms-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.lms-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.lms-scrollbar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.lms-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Announcement Banner */
+.announcement-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* Chapter Accordion */
+.chapter-accordion .card-header {
+    cursor: pointer;
+    background-color: #f8f9fa;
+    transition: background-color 0.2s;
+}
+
+.chapter-accordion .card-header:hover {
+    background-color: #e9ecef;
+}
+
+/* Success Messages */
+.alert-success-custom {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
