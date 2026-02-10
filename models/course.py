@@ -415,3 +415,87 @@ class LmsCourse(models.Model):
             'target': 'current',
         }
 
+    # ========== CRON METHODS ==========
+    @api.model
+    def _cron_send_monthly_instructor_analytics(self):
+        """Send monthly analytics report to instructors"""
+        # Get courses with enrollments in last 30 days
+        last_month = fields.Date.today() - timedelta(days=30)
+        courses = self.search([
+            ('state', '=', 'published'),
+            ('enrollment_ids.enrollment_date', '>=', last_month),
+        ])
+        
+        # Group by instructor
+        instructors = courses.mapped('instructor_ids')
+        
+        for instructor in instructors:
+            instructor_courses = courses.filtered(lambda c: instructor in c.instructor_ids)
+            
+            # Prepare analytics email
+            html = self._prepare_instructor_analytics_email(instructor, instructor_courses)
+            
+            # Send email
+            self.env['mail.mail'].sudo().create({
+                'subject': 'Your Monthly Teaching Analytics',
+                'body_html': html,
+                'email_to': instructor.email,
+                'auto_delete': True,
+            }).send()
+        
+        return True
+
+    def _prepare_instructor_analytics_email(self, instructor, courses):
+        """Prepare instructor analytics email HTML"""
+        total_students = sum(courses.mapped('active_students'))
+        total_completions = sum(courses.mapped('completion_count'))
+        
+        html = f'''
+            <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto; background-color: #f5f5f5; padding: 20px;">
+                <div style="background-color: white; padding: 30px; border-radius: 10px;">
+                    <h1 style="color: #2c3e50;">Monthly Teaching Report</h1>
+                    <p>Hi <strong>{instructor.name}</strong>,</p>
+                    <p>Here's your teaching performance for the past month:</p>
+                    
+                    <div style="background-color: #3498db; color: white; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                        <h2 style="margin: 0;">Overall Statistics</h2>
+                        <p style="font-size: 18px; margin: 10px 0;">
+                            <strong>Total Active Students:</strong> {total_students}<br/>
+                            <strong>Course Completions:</strong> {total_completions}<br/>
+                            <strong>Courses Teaching:</strong> {len(courses)}
+                        </p>
+                    </div>
+                    
+                    <h2>Course Performance</h2>
+        '''
+        
+        for course in courses:
+            enrollments = course.enrollment_ids.filtered(
+                lambda e: e.enrollment_date >= (fields.Date.today() - timedelta(days=30))
+            )
+            avg_progress = sum(enrollments.mapped('progress')) / len(enrollments) if enrollments else 0
+            
+            html += f'''
+                <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px;">
+                    <h3 style="color: #2c3e50;">{course.name}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <p style="margin: 5px 0;"><strong>New Enrollments:</strong> {len(enrollments)}</p>
+                            <p style="margin: 5px 0;"><strong>Active Students:</strong> {course.active_students}</p>
+                        </div>
+                        <div>
+                            <p style="margin: 5px 0;"><strong>Avg Progress:</strong> {avg_progress:.1f}%</p>
+                            <p style="margin: 5px 0;"><strong>Completions:</strong> {course.completion_count}</p>
+                        </div>
+                    </div>
+                </div>
+            '''
+        
+        html += '''
+                    <p style="margin-top: 30px;">Keep up the great teaching work!</p>
+                    <p>Best regards,<br/>The LMS Team</p>
+                </div>
+            </div>
+        '''
+        
+        return html

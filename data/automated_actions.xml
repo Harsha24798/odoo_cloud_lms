@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Automated Action: Send Welcome Email on Enrollment -->
+    <record id="action_enrollment_welcome_email" model="base.automation">
+        <field name="name">LMS: Send Welcome Email on Enrollment</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="trigger">on_create</field>
+        <field name="filter_domain">[('state', '=', 'enrolled')]</field>
+        <field name="code">
+# Send welcome email to student
+template = env.ref('cloud_lms.email_template_enrollment_welcome')
+if template:
+    template.send_mail(record.id, force_send=True)
+
+# Send notification to instructor
+instructor_template = env.ref('cloud_lms.email_template_instructor_new_enrollment')
+if instructor_template and record.course_id.instructor_ids:
+    instructor_template.send_mail(record.id, force_send=True)
+
+# Log activity on enrollment
+record.message_post(
+    body="Student enrolled in course. Welcome email sent.",
+    subject="Enrollment Confirmed",
+    message_type='notification'
+)
+        </field>
+    </record>
+
+    <!-- Automated Action: Send Completion Email -->
+    <record id="action_enrollment_completion_email" model="base.automation">
+        <field name="name">LMS: Send Completion Email</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('state', '!=', 'completed')]</field>
+        <field name="filter_domain">[('state', '=', 'completed')]</field>
+        <field name="code">
+# Send completion email
+template = env.ref('cloud_lms.email_template_course_completion')
+if template:
+    template.send_mail(record.id, force_send=True)
+
+# Log activity
+record.message_post(
+    body=f"Course completed with {record.final_grade}% grade. Completion email sent.",
+    subject="Course Completed",
+    message_type='notification'
+)
+        </field>
+    </record>
+
+    <!-- Automated Action: Send Quiz Result Email -->
+    <record id="action_quiz_result_email" model="base.automation">
+        <field name="name">LMS: Send Quiz Result Email</field>
+        <field name="model_id" ref="model_lms_quiz_attempt"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('state', '!=', 'graded')]</field>
+        <field name="filter_domain">[('state', '=', 'graded')]</field>
+        <field name="code">
+# Send quiz result email
+template = env.ref('cloud_lms.email_template_quiz_result')
+if template:
+    template.send_mail(record.id, force_send=True)
+
+# Log activity on enrollment
+record.enrollment_id.message_post(
+    body=f"Quiz '{record.quiz_id.name}' graded: {record.score}% ({'Passed' if record.passed else 'Not Passed'})",
+    subject="Quiz Graded",
+    message_type='notification'
+)
+        </field>
+    </record>
+
+    <!-- Automated Action: Notify Instructor of Pending Quiz Grading -->
+    <record id="action_quiz_pending_grading_notification" model="base.automation">
+        <field name="name">LMS: Notify Instructor - Quiz Pending Grading</field>
+        <field name="model_id" ref="model_lms_quiz_attempt"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('state', '!=', 'submitted')]</field>
+        <field name="filter_domain">[('state', '=', 'submitted')]</field>
+        <field name="code">
+# Send notification to instructor if quiz has essay questions
+if record.quiz_id.question_ids.filtered(lambda q: q.question_type == 'essay'):
+    template = env.ref('cloud_lms.email_template_quiz_pending_grading')
+    if template and record.enrollment_id.course_id.instructor_ids:
+        template.send_mail(record.id, force_send=True)
+    
+    # Create activity for instructor
+    for instructor in record.enrollment_id.course_id.instructor_ids:
+        record.activity_schedule(
+            'mail.mail_activity_data_todo',
+            user_id=instructor.id,
+            summary=f"Grade quiz: {record.quiz_id.name}",
+            note=f"Student: {record.student_id.name}\nQuiz: {record.quiz_id.name}"
+        )
+        </field>
+    </record>
+
+    <!-- Automated Action: Send Forum Reply Notification -->
+    <record id="action_forum_reply_notification" model="base.automation">
+        <field name="name">LMS: Send Forum Reply Notification</field>
+        <field name="model_id" ref="model_lms_forum_reply"/>
+        <field name="state">code</field>
+        <field name="trigger">on_create</field>
+        <field name="code">
+# Send notification to post author (if not replying to own post)
+if record.author_id != record.post_id.author_id:
+    template = env.ref('cloud_lms.email_template_forum_reply')
+    if template:
+        template.send_mail(record.id, force_send=False)
+
+# Notify post author via chatter
+record.post_id.message_post(
+    body=f"{record.author_id.name} replied to the post.",
+    subject="New Reply",
+    message_type='comment',
+    partner_ids=[record.post_id.author_id.partner_id.id] if record.post_id.author_id.partner_id else []
+)
+        </field>
+    </record>
+
+    <!-- Automated Action: Generate Certificate on Course Completion -->
+    <record id="action_generate_certificate" model="base.automation">
+        <field name="name">LMS: Auto-Generate Certificate on Completion</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('state', '!=', 'completed')]</field>
+        <field name="filter_domain">[('state', '=', 'completed'), ('certificate_id', '=', False)]</field>
+        <field name="code">
+# Auto-generate certificate if course has certificate settings
+if record.course_id.enable_certificates and record.final_grade >= record.course_id.certificate_min_grade:
+    certificate = env['lms.certificate'].create({
+        'enrollment_id': record.id,
+        'student_id': record.student_id.id,
+        'course_id': record.course_id.id,
+        'issue_date': fields.Date.today(),
+        'final_grade': record.final_grade,
+        'total_hours': record.total_hours,
+        'certificate_template_id': record.course_id.certificate_template_id.id if record.course_id.certificate_template_id else False,
+    })
+    
+    # Send certificate email
+    cert_template = env.ref('cloud_lms.email_template_certificate_issued', raise_if_not_found=False)
+    if cert_template:
+        cert_template.send_mail(certificate.id, force_send=True)
+    
+    record.message_post(
+        body=f"Certificate generated: {certificate.certificate_number}",
+        subject="Certificate Issued",
+        message_type='notification'
+    )
+        </field>
+    </record>
+
+    <!-- Automated Action: Update Progress on Lesson Completion -->
+    <record id="action_update_progress_on_lesson" model="base.automation">
+        <field name="name">LMS: Update Enrollment Progress</field>
+        <field name="model_id" ref="model_lms_lesson_progress"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('is_completed', '=', False)]</field>
+        <field name="filter_domain">[('is_completed', '=', True)]</field>
+        <field name="code">
+# Update enrollment progress
+enrollment = record.enrollment_id
+if enrollment:
+    enrollment._compute_progress()
+    
+    # Log activity
+    enrollment.message_post(
+        body=f"Lesson completed: {record.lesson_id.name}",
+        subject="Lesson Progress",
+        message_type='notification'
+    )
+    
+    # Check if all lessons completed and auto-complete enrollment
+    if enrollment.progress >= 100 and enrollment.state == 'in_progress':
+        # Check if all required quizzes are passed
+        required_quizzes_passed = True
+        for quiz in enrollment.course_id.quiz_ids:
+            if quiz.is_required:
+                quiz_attempts = env['lms.quiz.attempt'].search([
+                    ('enrollment_id', '=', enrollment.id),
+                    ('quiz_id', '=', quiz.id),
+                    ('passed', '=', True)
+                ], limit=1)
+                if not quiz_attempts:
+                    required_quizzes_passed = False
+                    break
+        
+        if required_quizzes_passed:
+            enrollment.action_complete()
+        </field>
+    </record>
+
+    <!-- Automated Action: Create Activity on Forum Post (for instructors) -->
+    <record id="action_forum_post_instructor_activity" model="base.automation">
+        <field name="name">LMS: Notify Instructor - New Forum Question</field>
+        <field name="model_id" ref="model_lms_forum_post"/>
+        <field name="state">code</field>
+        <field name="trigger">on_create</field>
+        <field name="filter_domain">[('post_type', '=', 'question')]</field>
+        <field name="code">
+# Create activity for instructors when a question is posted
+for instructor in record.course_id.instructor_ids:
+    record.activity_schedule(
+        'mail.mail_activity_data_todo',
+        user_id=instructor.id,
+        summary=f"New question in forum: {record.title}",
+        note=f"Student: {record.author_id.name}\nCourse: {record.course_id.name}\nQuestion: {record.title}"
+    )
+        </field>
+    </record>
+
+    <!-- Automated Action: Mark Best Answer Notification -->
+    <record id="action_best_answer_notification" model="base.automation">
+        <field name="name">LMS: Notify Student - Best Answer Selected</field>
+        <field name="model_id" ref="model_lms_forum_reply"/>
+        <field name="state">code</field>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[('is_best_answer', '=', False)]</field>
+        <field name="filter_domain">[('is_best_answer', '=', True)]</field>
+        <field name="code">
+# Notify reply author that their answer was marked as best
+record.post_id.message_post(
+    body=f"✅ <strong>{record.author_id.name}'s</strong> answer was marked as the best answer!",
+    subject="Best Answer",
+    message_type='comment',
+    partner_ids=[record.author_id.partner_id.id] if record.author_id.partner_id else []
+)
+
+# Send email notification
+env['mail.mail'].sudo().create({
+    'subject': f'Your answer was marked as best: {record.post_id.title}',
+    'body_html': f'''
+        <p>Hi {record.author_id.name},</p>
+        <p>Congratulations! Your answer to "<strong>{record.post_id.title}</strong>" was marked as the best answer.</p>
+        <p>Keep up the great work!</p>
+    ''',
+    'email_to': record.author_id.email,
+    'auto_delete': True,
+}).send()
+        </field>
+    </record>
+
+</odoo>

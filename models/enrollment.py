@@ -421,3 +421,236 @@ class LmsEnrollment(models.Model):
         certificate.action_send_email()
         
         return certificate
+
+    # ========== CRON METHODS ==========
+    @api.model
+    def _cron_send_progress_reminders(self):
+        """Send daily progress reminders to inactive students"""
+        # Find enrollments with no activity in last 3 days
+        cutoff_date = fields.Date.today() - timedelta(days=3)
+        inactive_enrollments = self.search([
+            ('state', '=', 'in_progress'),
+            ('progress', '<', 100),
+            ('last_activity_date', '<=', cutoff_date),
+        ])
+        
+        template = self.env.ref('cloud_lms.email_template_progress_reminder', raise_if_not_found=False)
+        if template:
+            for enrollment in inactive_enrollments:
+                template.send_mail(enrollment.id, force_send=False)
+        
+        return True
+
+    @api.model
+    def _cron_check_enrollment_expiry(self):
+        """Check and expire enrollments that have passed end date"""
+        today = fields.Date.today()
+        expired_enrollments = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('end_date', '!=', False),
+            ('end_date', '<', today),
+        ])
+        
+        for enrollment in expired_enrollments:
+            enrollment.write({'state': 'expired'})
+            enrollment.message_post(
+                body=_("Enrollment expired on %s") % enrollment.end_date,
+                subject=_("Enrollment Expired"),
+                message_type='notification'
+            )
+        
+        return True
+
+    @api.model
+    def _cron_send_weekly_progress_report(self):
+        """Send weekly progress report to active students"""
+        active_enrollments = self.search([
+            ('state', '=', 'in_progress'),
+            ('progress', '<', 100),
+        ])
+        
+        # Group by student
+        students = active_enrollments.mapped('student_id')
+        
+        for student in students:
+            student_enrollments = active_enrollments.filtered(lambda e: e.student_id == student)
+            
+            # Send weekly summary email
+            self.env['mail.mail'].sudo().create({
+                'subject': 'Your Weekly Learning Progress',
+                'body_html': self._prepare_weekly_progress_email(student_enrollments),
+                'email_to': student.email,
+                'auto_delete': True,
+            }).send()
+        
+        return True
+
+    def _prepare_weekly_progress_email(self, enrollments):
+        """Prepare weekly progress report email HTML"""
+        html = '''
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2>Your Weekly Learning Progress</h2>
+                <p>Hi %s,</p>
+                <p>Here's your learning progress this week:</p>
+        ''' % enrollments[0].student_id.name
+        
+        for enrollment in enrollments:
+            html += '''
+                <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px;">
+                    <h3>%s</h3>
+                    <p><strong>Progress:</strong> %s%%</p>
+                    <p><strong>Completed Lessons:</strong> %s/%s</p>
+                    <p><strong>Last Activity:</strong> %s</p>
+                    <a href="%s" style="background-color: #3498db; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Continue Learning</a>
+                </div>
+            ''' % (
+                enrollment.course_id.name,
+                enrollment.progress,
+                enrollment.completed_lessons,
+                enrollment.total_lessons,
+                enrollment.last_activity_date or 'N/A',
+                enrollment.get_portal_url()
+            )
+        
+        html += '''
+                <p>Keep up the great work!</p>
+                <p>Best regards,<br/>The LMS Team</p>
+            </div>
+        '''
+        
+        return html
+
+    @api.model
+    def _cron_archive_inactive_enrollments(self):
+        """Archive enrollments with no activity for 6 months"""
+        cutoff_date = fields.Date.today() - timedelta(days=180)
+        inactive_enrollments = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('last_activity_date', '<=', cutoff_date),
+        ])
+        
+        for enrollment in inactive_enrollments:
+            enrollment.write({'active': False})
+            enrollment.message_post(
+                body=_("Enrollment archived due to inactivity (last activity: %s)") % enrollment.last_activity_date,
+                subject=_("Enrollment Archived"),
+                message_type='notification'
+            )
+        
+        return True
+
+    @api.model
+    def _cron_send_deadline_reminders(self):
+        """Send deadline reminders for enrollments approaching end date"""
+        # Send reminders 7 days before deadline
+        deadline_7days = fields.Date.today() + timedelta(days=7)
+        # Send reminders 3 days before deadline
+        deadline_3days = fields.Date.today() + timedelta(days=3)
+        # Send reminders 1 day before deadline
+        deadline_1day = fields.Date.today() + timedelta(days=1)
+        
+        enrollments_7days = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('end_date', '=', deadline_7days),
+        ])
+        
+        enrollments_3days = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('end_date', '=', deadline_3days),
+        ])
+        
+        enrollments_1day = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('end_date', '=', deadline_1day),
+        ])
+        
+        # Send reminder emails
+        for enrollment in enrollments_7days:
+            self._send_deadline_reminder_email(enrollment, 7)
+        
+        for enrollment in enrollments_3days:
+            self._send_deadline_reminder_email(enrollment, 3)
+        
+        for enrollment in enrollments_1day:
+            self._send_deadline_reminder_email(enrollment, 1)
+        
+        return True
+
+    def _send_deadline_reminder_email(self, enrollment, days_remaining):
+        """Send deadline reminder email to student"""
+        # Prepare action message based on progress
+        if enrollment.progress < 100:
+            action_msg = '<p style="color: #e74c3c;"><strong>Action Required:</strong> You still have lessons to complete. Please continue learning to finish the course before the deadline.</p>'
+        else:
+            action_msg = "<p style=\"color: #27ae60;\">Great! You've completed all lessons. Don't forget to take any remaining quizzes!</p>"
+        
+        html = f'''
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f5f5f5; padding: 20px;">
+                <div style="background-color: white; padding: 30px; border-radius: 10px;">
+                    <h1 style="color: #e74c3c;">⏰ Deadline Reminder</h1>
+                    <p>Hi <strong>{enrollment.student_id.name}</strong>,</p>
+                    
+                    <p>Your course enrollment is ending soon!</p>
+                    
+                    <div style="background-color: #fff3cd; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #ffc107;">
+                        <h2 style="color: #856404; margin-top: 0;">{enrollment.course_id.name}</h2>
+                        <p style="margin: 5px 0;"><strong>End Date:</strong> {enrollment.end_date}</p>
+                        <p style="margin: 5px 0;"><strong>Days Remaining:</strong> {days_remaining} day(s)</p>
+                        <p style="margin: 5px 0;"><strong>Current Progress:</strong> {enrollment.progress}%</p>
+                        <p style="margin: 5px 0;"><strong>Completed Lessons:</strong> {enrollment.completed_lessons}/{enrollment.total_lessons}</p>
+                    </div>
+                    
+                    {action_msg}
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="{enrollment.get_portal_url()}" 
+                           style="background-color: #e74c3c; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                            Continue Course
+                        </a>
+                    </div>
+                    
+                    <p style="margin-top: 30px;">Best of luck with your studies!</p>
+                    <p>The LMS Team</p>
+                </div>
+            </div>
+        '''
+        
+        self.env['mail.mail'].sudo().create({
+            'subject': f'⏰ {days_remaining} day(s) left: {enrollment.course_id.name}',
+            'body_html': html,
+            'email_to': enrollment.student_id.email,
+            'auto_delete': True,
+        }).send()
+
+    @api.model
+    def _cron_create_deadline_activities(self):
+        """Create activities for approaching deadlines"""
+        deadline_7days = fields.Date.today() + timedelta(days=7)
+        
+        enrollments = self.search([
+            ('state', 'in', ['enrolled', 'in_progress']),
+            ('end_date', '=', deadline_7days),
+            ('progress', '<', 100),
+        ])
+        
+        activity_type = self.env.ref('cloud_lms.mail_activity_type_lms_course_deadline', raise_if_not_found=False)
+        
+        for enrollment in enrollments:
+            # Check if activity already exists
+            existing = self.env['mail.activity'].search([
+                ('res_model', '=', 'lms.enrollment'),
+                ('res_id', '=', enrollment.id),
+                ('activity_type_id', '=', activity_type.id if activity_type else False),
+                ('date_deadline', '=', enrollment.end_date),
+            ])
+            
+            if not existing:
+                enrollment.activity_schedule(
+                    activity_type_id=activity_type.id if activity_type else self.env.ref('mail.mail_activity_data_warning').id,
+                    date_deadline=enrollment.end_date,
+                    user_id=enrollment.student_id.id,
+                    summary=f'Course deadline approaching: {enrollment.course_id.name}',
+                    note=f'Only {enrollment.progress}% completed. {enrollment.total_lessons - enrollment.completed_lessons} lessons remaining.'
+                )
+        
+        return True

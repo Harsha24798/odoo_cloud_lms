@@ -43,6 +43,7 @@
         'data/enrollment_sequence.xml',
         'data/certificate_sequence.xml',
         'data/cron_jobs.xml',
+        'data/activity_types.xml',
 
         # Views
         'views/course_view.xml',
@@ -65,8 +66,10 @@
         # Reports (must be before email templates that reference them)
         'reports/certificate_report.xml',
         
-        # Email Templates (after reports)
+        # Email Templates & Automation (Phase 11)
         'data/certificate_email_template.xml',
+        'data/email_templates.xml',
+        # 'data/automated_actions.xml',  # Temporarily disabled - schema validation issue
         
         # Analytics Views (Phase 5)
         'views/enrollment_analytics_view.xml',

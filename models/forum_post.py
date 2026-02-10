@@ -2,6 +2,7 @@
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+from datetime import timedelta
 
 
 class ForumPost(models.Model):
@@ -228,6 +229,91 @@ class ForumPost(models.Model):
         """Unarchive post"""
         self.state = 'published'
         return True
+
+    # ========== CRON METHODS ==========
+    @api.model
+    def _cron_send_forum_digest(self):
+        """Send weekly forum digest to course participants"""
+        one_week_ago = fields.Datetime.now() - timedelta(days=7)
+        
+        # Get courses with forum activity in the last week
+        recent_posts = self.search([
+            ('create_date', '>=', one_week_ago),
+            ('state', '=', 'published')
+        ])
+        
+        courses = recent_posts.mapped('course_id')
+        
+        for course in courses:
+            course_posts = recent_posts.filtered(lambda p: p.course_id == course)
+            
+            # Get enrolled students
+            enrollments = course.enrollment_ids.filtered(lambda e: e.state in ['enrolled', 'in_progress'])
+            
+            for enrollment in enrollments:
+                # Don't send digest to post authors
+                user_posts = course_posts.filtered(lambda p: p.author_id == enrollment.student_id)
+                if len(user_posts) == len(course_posts):
+                    continue
+                
+                # Prepare and send digest email
+                html = self._prepare_forum_digest_email(enrollment.student_id, course, course_posts)
+                
+                self.env['mail.mail'].sudo().create({
+                    'subject': f'Forum Digest: {course.name}',
+                    'body_html': html,
+                    'email_to': enrollment.student_id.email,
+                    'auto_delete': True,
+                }).send()
+        
+        return True
+
+    def _prepare_forum_digest_email(self, student, course, posts):
+        """Prepare forum digest email HTML"""
+        html = f'''
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2>Forum Activity This Week</h2>
+                <p>Hi {student.name},</p>
+                <p>Here's what's been happening in <strong>{course.name}</strong> forum:</p>
+                
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                    <h3>New Discussions ({len(posts)})</h3>
+        '''
+        
+        for post in posts[:5]:  # Limit to 5 posts
+            html += f'''
+                <div style="border-bottom: 1px solid #dee2e6; padding: 15px 0;">
+                    <h4 style="margin: 0 0 10px 0;">{post.title}</h4>
+                    <p style="color: #6c757d; margin: 5px 0;">
+                        by {post.author_id.name} | 
+                        {post.reply_count} replies | 
+                        {post.view_count} views
+                    </p>
+                    <a href="/my/forum/post/{post.id}" style="color: #007bff;">Read more →</a>
+                </div>
+            '''
+        
+        if len(posts) > 5:
+            html += f'<p style="text-align: center; margin-top: 15px;"><em>...and {len(posts) - 5} more posts</em></p>'
+        
+        html += f'''
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="/my/forum/{course.id}" 
+                       style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+                        Visit Forum
+                    </a>
+                </div>
+                
+                <p style="color: #6c757d; font-size: 12px; margin-top: 30px;">
+                    You're receiving this because you're enrolled in {course.name}. 
+                    <a href="/my/account">Manage email preferences</a>
+                </p>
+            </div>
+        '''
+        
+        return html
 
 
 class ForumReply(models.Model):

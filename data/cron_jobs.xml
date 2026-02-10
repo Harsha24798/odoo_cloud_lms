@@ -12,4 +12,116 @@
         <field name="active" eval="True"/>
         <field name="doall" eval="False"/>
     </record>
+
+    <!-- Cron job to send daily progress reminders -->
+    <record id="ir_cron_send_progress_reminders" model="ir.cron">
+        <field name="name">LMS: Send Daily Progress Reminders</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_progress_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0)"/>
+    </record>
+
+    <!-- Cron job to check and expire enrollments -->
+    <record id="ir_cron_expire_enrollments" model="ir.cron">
+        <field name="name">LMS: Check Enrollment Expiry</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_enrollment_expiry()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=0, minute=30, second=0)"/>
+    </record>
+
+    <!-- Cron job to send weekly progress reports to students -->
+    <record id="ir_cron_weekly_progress_report" model="ir.cron">
+        <field name="name">LMS: Send Weekly Progress Reports</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_weekly_progress_report()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=7)).replace(hour=10, minute=0, second=0)"/>
+    </record>
+
+    <!-- Cron job to send monthly analytics to instructors -->
+    <record id="ir_cron_monthly_instructor_analytics" model="ir.cron">
+        <field name="name">LMS: Send Monthly Instructor Analytics</field>
+        <field name="model_id" ref="model_lms_course"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_monthly_instructor_analytics()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now().replace(day=1) + timedelta(days=32)).replace(day=1, hour=8, minute=0, second=0)"/>
+    </record>
+
+    <!-- Cron job to send forum digest emails -->
+    <record id="ir_cron_forum_digest" model="ir.cron">
+        <field name="name">LMS: Send Forum Digest Emails</field>
+        <field name="model_id" ref="model_lms_forum_post"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_forum_digest()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="False"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=7)).replace(hour=8, minute=0, second=0)"/>
+    </record>
+
+    <!-- Cron job to archive inactive enrollments -->
+    <record id="ir_cron_archive_inactive_enrollments" model="ir.cron">
+        <field name="name">LMS: Archive Inactive Enrollments</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_archive_inactive_enrollments()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="False"/>
+        <field name="doall" eval="False"/>
+    </record>
+
+    <!-- Cron job to send deadline reminders -->
+    <record id="ir_cron_deadline_reminders" model="ir.cron">
+        <field name="name">LMS: Send Deadline Reminders</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_deadline_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=8, minute=0, second=0)"/>
+    </record>
+
+    <!-- Cron job to create activities for approaching deadlines -->
+    <record id="ir_cron_deadline_activities" model="ir.cron">
+        <field name="name">LMS: Create Activities for Approaching Deadlines</field>
+        <field name="model_id" ref="model_lms_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_deadline_activities()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=7, minute=0, second=0)"/>
+    </record>
+
 </odoo>

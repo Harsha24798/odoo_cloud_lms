@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Activity Types for LMS -->
+    <record id="mail_activity_type_lms_quiz_grading" model="mail.activity.type">
+        <field name="name">Grade Quiz</field>
+        <field name="summary">Quiz Submission Pending Grading</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="icon">fa-graduation-cap</field>
+    </record>
+
+    <record id="mail_activity_type_lms_course_deadline" model="mail.activity.type">
+        <field name="name">Course Deadline</field>
+        <field name="summary">Course Completion Deadline Approaching</field>
+        <field name="delay_count">7</field>
+        <field name="delay_unit">days</field>
+        <field name="icon">fa-calendar</field>
+    </record>
+
+    <record id="mail_activity_type_lms_forum_response" model="mail.activity.type">
+        <field name="name">Forum Response Needed</field>
+        <field name="summary">Student Question Awaiting Response</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="icon">fa-comments</field>
+    </record>
+
+    <record id="mail_activity_type_lms_content_review" model="mail.activity.type">
+        <field name="name">Content Review</field>
+        <field name="summary">Course Content Needs Review</field>
+        <field name="delay_count">3</field>
+        <field name="delay_unit">days</field>
+        <field name="icon">fa-check-square-o</field>
+    </record>
+
+    <record id="mail_activity_type_lms_student_followup" model="mail.activity.type">
+        <field name="name">Student Follow-up</field>
+        <field name="summary">Student Needs Follow-up</field>
+        <field name="delay_count">5</field>
+        <field name="delay_unit">days</field>
+        <field name="icon">fa-user</field>
+    </record>
+
+</odoo>
