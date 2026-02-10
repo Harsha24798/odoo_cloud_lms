@@ -40,6 +40,7 @@
         # Data files
         'data/sequence.xml',
         'data/enrollment_sequence.xml',
+        'data/certificate_sequence.xml',
         'data/cron_jobs.xml',
 
         # Views
@@ -50,6 +51,14 @@
         'views/lesson_progress_view.xml',
         'views/quiz_view.xml',
         'views/quiz_attempt_view.xml',
+        'views/certificate_template_view.xml',
+        'views/certificate_view.xml',
+        
+        # Reports (must be before email templates that reference them)
+        'reports/certificate_report.xml',
+        
+        # Email Templates (after reports)
+        'data/certificate_email_template.xml',
         
         # Analytics Views (Phase 5)
         'views/enrollment_analytics_view.xml',
@@ -67,6 +76,7 @@
         'demo/demo_enrollments.xml',      # Student enrollments
         'demo/demo_lesson_progress.xml',  # Lesson progress tracking
         'demo/demo_quizzes.xml',          # Quiz & Assessment data
+        'demo/demo_certificates.xml',     # Certificate templates
     ],
     'assets': {
         # Frontend assets (CSS, JS)

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Certificate Template Tree View -->
+    <record id="view_certificate_template_tree" model="ir.ui.view">
+        <field name="name">lms.certificate.template.tree</field>
+        <field name="model">lms.certificate.template</field>
+        <field name="arch" type="xml">
+            <tree string="Certificate Templates">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="orientation"/>
+                <field name="include_qr_code"/>
+                <field name="certificate_count"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Certificate Template Form View -->
+    <record id="view_certificate_template_form" model="ir.ui.view">
+        <field name="name">lms.certificate.template.form</field>
+        <field name="model">lms.certificate.template</field>
+        <field name="arch" type="xml">
+            <form string="Certificate Template">
+                <header>
+                    <button name="action_view_certificates" type="object" string="View Certificates" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_certificates" type="object" class="oe_stat_button" icon="fa-certificate">
+                            <field name="certificate_count" widget="statinfo" string="Certificates"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" string="Template Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g., Professional Certificate"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="orientation"/>
+                        </group>
+                        <group>
+                            <field name="font_family"/>
+                            <field name="primary_color" widget="color"/>
+                            <field name="secondary_color" widget="color"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Content">
+                            <group>
+                                <field name="title"/>
+                                <field name="body_text" widget="html"/>
+                                <field name="footer_text" widget="html"/>
+                            </group>
+                        </page>
+                        
+                        <page string="Design">
+                            <group>
+                                <group>
+                                    <field name="logo_image" widget="image" class="oe_avatar"/>
+                                </group>
+                                <group>
+                                    <field name="background_image" widget="image"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Verification">
+                            <group>
+                                <field name="include_qr_code"/>
+                                <field name="include_verification_url"/>
+                            </group>
+                        </page>
+
+                        <page string="Description">
+                            <field name="description" placeholder="Template description..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Certificate Template Search View -->
+    <record id="view_certificate_template_search" model="ir.ui.view">
+        <field name="name">lms.certificate.template.search</field>
+        <field name="model">lms.certificate.template</field>
+        <field name="arch" type="xml">
+            <search string="Certificate Templates">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Portrait" name="portrait" domain="[('orientation', '=', 'portrait')]"/>
+                <filter string="Landscape" name="landscape" domain="[('orientation', '=', 'landscape')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Orientation" name="group_orientation" context="{'group_by': 'orientation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Certificate Template Action -->
+    <record id="action_certificate_template" model="ir.actions.act_window">
+        <field name="name">Certificate Templates</field>
+        <field name="res_model">lms.certificate.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first certificate template
+            </p>
+            <p>
+                Design certificate templates that will be used to generate course completion certificates.
+            </p>
+        </field>
+    </record>
+
+</odoo>

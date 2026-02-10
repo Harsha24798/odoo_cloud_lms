@@ -318,9 +318,9 @@ class LmsEnrollment(models.Model):
                 })
                 enrollment.message_post(body=_('Course completed! Congratulations! 🎉'))
 
-                # TODO: Auto-generate certificate in Phase 9
-                # if enrollment.course_id.has_certificate:
-                #     enrollment._generate_certificate()
+                # Auto-generate certificate
+                if enrollment.course_id.has_certificate:
+                    enrollment._generate_certificate()
 
     def action_cancel(self):
         """Cancel enrollment."""
@@ -370,3 +370,54 @@ class LmsEnrollment(models.Model):
                 return lesson
 
         return False  # All lessons completed
+
+    def _generate_certificate(self):
+        """Generate certificate when course is completed."""
+        self.ensure_one()
+        
+        # Check if certificate should be generated
+        if not self.course_id.has_certificate:
+            return False
+        
+        # Check if already has certificate
+        if self.certificate_id:
+            return self.certificate_id
+        
+        # Get template
+        template = self.course_id.certificate_template_id
+        if not template:
+            # Use default template
+            template = self.env['lms.certificate.template'].search([
+                ('active', '=', True)
+            ], limit=1)
+        
+        if not template:
+            return False
+        
+        # Calculate final score (average of quiz scores)
+        quiz_attempts = self.env['lms.quiz.attempt'].search([
+            ('student_id', '=', self.student_id.id),
+            ('quiz_id.course_id', '=', self.course_id.id),
+            ('state', '=', 'completed')
+        ])
+        
+        final_score = 0.0
+        if quiz_attempts:
+            final_score = sum(quiz_attempts.mapped('score_percentage')) / len(quiz_attempts)
+        
+        # Create certificate
+        certificate = self.env['lms.certificate'].create({
+            'student_id': self.student_id.id,
+            'course_id': self.course_id.id,
+            'enrollment_id': self.id,
+            'template_id': template.id,
+            'final_score': final_score,
+            'state': 'issued'
+        })
+        
+        self.certificate_id = certificate.id
+        
+        # Send certificate email
+        certificate.action_send_email()
+        
+        return certificate

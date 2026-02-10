@@ -78,6 +78,34 @@
               groups="cloud_lms.group_lms_instructor"
               sequence="20"/>
 
+    <!-- Certificates Section -->
+    <menuitem id="menu_lms_certificates"
+              name="Certificates"
+              parent="menu_lms_root"
+              groups="cloud_lms.group_lms_student"
+              sequence="40"/>
+
+    <menuitem id="menu_lms_certificate"
+              name="All Certificates"
+              parent="menu_lms_certificates"
+              action="action_certificate"
+              groups="cloud_lms.group_lms_instructor"
+              sequence="10"/>
+
+    <menuitem id="menu_lms_my_certificates"
+              name="My Certificates"
+              parent="menu_lms_certificates"
+              action="action_my_certificates"
+              groups="cloud_lms.group_lms_student"
+              sequence="20"/>
+
+    <menuitem id="menu_lms_certificate_template"
+              name="Certificate Templates"
+              parent="menu_lms_certificates"
+              action="action_certificate_template"
+              groups="cloud_lms.group_lms_manager"
+              sequence="30"/>
+
     <!-- Analytics Section -->
     <menuitem id="menu_lms_analytics"
               name="Analytics"

@@ -47,3 +47,11 @@ access_quiz_answer_student,lms.quiz.answer student,model_lms_quiz_answer,group_l
 access_quiz_answer_instructor,lms.quiz.answer instructor,model_lms_quiz_answer,group_lms_instructor,1,1,1,1
 access_quiz_answer_manager,lms.quiz.answer manager,model_lms_quiz_answer,group_lms_manager,1,1,1,1
 access_quiz_answer_admin,lms.quiz.answer admin,model_lms_quiz_answer,group_lms_admin,1,1,1,1
+access_certificate_template_student,lms.certificate.template student,model_lms_certificate_template,group_lms_student,1,0,0,0
+access_certificate_template_instructor,lms.certificate.template instructor,model_lms_certificate_template,group_lms_instructor,1,0,0,0
+access_certificate_template_manager,lms.certificate.template manager,model_lms_certificate_template,group_lms_manager,1,1,1,1
+access_certificate_template_admin,lms.certificate.template admin,model_lms_certificate_template,group_lms_admin,1,1,1,1
+access_certificate_student,lms.certificate student,model_lms_certificate,group_lms_student,1,0,0,0
+access_certificate_instructor,lms.certificate instructor,model_lms_certificate,group_lms_instructor,1,0,0,0
+access_certificate_manager,lms.certificate manager,model_lms_certificate,group_lms_manager,1,1,1,1
+access_certificate_admin,lms.certificate admin,model_lms_certificate,group_lms_admin,1,1,1,1

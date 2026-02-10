@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Certificate Report Definition -->
+    <record id="action_report_certificate" model="ir.actions.report">
+        <field name="name">Certificate</field>
+        <field name="model">lms.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cloud_lms.report_certificate_document</field>
+        <field name="report_file">cloud_lms.report_certificate_document</field>
+        <field name="binding_model_id" ref="model_lms_certificate"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Certificate Template -->
+    <template id="report_certificate_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="certificate">
+                <t t-call="cloud_lms.report_certificate_template"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- Certificate Layout Template -->
+    <template id="report_certificate_template">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: Arial, sans-serif;">
+                
+                <!-- Certificate Border -->
+                <div style="border: 10px solid; border-image: linear-gradient(45deg, #1F4E78 0%, #2E86AB 100%); border-image-slice: 1; padding: 40px; margin: 20px;">
+                    
+                    <!-- Header Section -->
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <t t-if="certificate.template_id.logo_image">
+                            <img t-att-src="image_data_uri(certificate.template_id.logo_image)" 
+                                 style="max-height: 80px; margin-bottom: 20px;"/>
+                        </t>
+                        <h1 style="color: #1F4E78; font-size: 36px; margin: 10px 0; font-weight: bold;">
+                            <t t-esc="certificate.template_id.title"/>
+                        </h1>
+                        <div style="width: 100px; height: 3px; background: #2E86AB; margin: 10px auto;"/>
+                    </div>
+
+                    <!-- Body Content -->
+                    <div style="margin: 40px 0; min-height: 200px;">
+                        <div style="text-align: center; font-size: 18px; line-height: 1.8;">
+                            <p>This is to certify that</p>
+                            <h2 style="color: #1F4E78; font-size: 32px; margin: 20px 0; font-weight: bold;">
+                                <t t-esc="certificate.student_name"/>
+                            </h2>
+                            <p>has successfully completed the course</p>
+                            <h3 style="color: #2E86AB; font-size: 26px; margin: 20px 0; font-weight: bold;">
+                                <t t-esc="certificate.course_name"/>
+                            </h3>
+                            <p style="margin-top: 20px;">
+                                on <strong><t t-esc="certificate.completion_date.strftime('%B %d, %Y') if certificate.completion_date else ''"/></strong>
+                            </p>
+                            
+                            <t t-if="certificate.final_score > 0">
+                                <p style="margin-top: 15px;">
+                                    with a final score of <strong><t t-esc="'%.1f' % certificate.final_score"/>%</strong>
+                                </p>
+                            </t>
+                            
+                            <t t-if="certificate.total_hours > 0">
+                                <p>
+                                    Total Hours: <strong><t t-esc="'%.1f' % certificate.total_hours"/> hours</strong>
+                                </p>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Footer Section -->
+                    <div style="margin-top: 50px;">
+                        <table style="width: 100%; text-align: center;">
+                            <tr>
+                                <td style="width: 50%; padding: 20px;">
+                                    <div style="border-top: 2px solid #333; padding-top: 10px; margin: 0 40px;">
+                                        <strong>Authorized Signature</strong>
+                                    </div>
+                                </td>
+                                <td style="width: 50%; padding: 20px;">
+                                    <div style="border-top: 2px solid #333; padding-top: 10px; margin: 0 40px;">
+                                        <strong>Issue Date</strong><br/>
+                                        <t t-esc="certificate.issue_date.strftime('%B %d, %Y') if certificate.issue_date else ''"/>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Verification Section -->
+                    <div style="margin-top: 40px; text-align: center; padding: 20px; background: #f5f5f5; border-radius: 8px;">
+                        <table style="width: 100%;">
+                            <tr>
+                                <!-- Certificate Number -->
+                                <td style="width: 40%; text-align: center;">
+                                    <p style="margin: 5px 0; font-size: 12px; color: #666;">
+                                        <strong>Certificate Number:</strong><br/>
+                                        <span style="font-family: monospace; color: #1F4E78;">
+                                            <t t-esc="certificate.certificate_number"/>
+                                        </span>
+                                    </p>
+                                </td>
+                                
+                                <!-- QR Code -->
+                                <td style="width: 20%; text-align: center;" t-if="certificate.template_id.include_qr_code and certificate.qr_code">
+                                    <img t-att-src="image_data_uri(certificate.qr_code)" 
+                                         style="max-width: 100px; max-height: 100px;"/>
+                                    <p style="margin: 5px 0; font-size: 10px; color: #666;">Scan to verify</p>
+                                </td>
+                                
+                                <!-- Verification Code -->
+                                <td style="width: 40%; text-align: center;">
+                                    <p style="margin: 5px 0; font-size: 12px; color: #666;">
+                                        <strong>Verification Code:</strong><br/>
+                                        <span style="font-family: monospace; color: #1F4E78;">
+                                            <t t-esc="certificate.verification_code"/>
+                                        </span>
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                        
+                        <!-- Verification URL -->
+                        <div t-if="certificate.template_id.include_verification_url" style="margin-top: 15px;">
+                            <p style="font-size: 11px; color: #666;">
+                                Verify this certificate at: <span style="color: #2E86AB;"><t t-esc="certificate.verification_url"/></span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

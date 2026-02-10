@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Certificate Tree View -->
+    <record id="view_certificate_tree" model="ir.ui.view">
+        <field name="name">lms.certificate.tree</field>
+        <field name="model">lms.certificate</field>
+        <field name="arch" type="xml">
+            <tree string="Certificates" decoration-success="state=='issued'" decoration-danger="state=='revoked'" decoration-muted="state=='expired'">
+                <field name="certificate_number"/>
+                <field name="student_name"/>
+                <field name="course_name"/>
+                <field name="issue_date"/>
+                <field name="final_score"/>
+                <field name="state" widget="badge" decoration-success="state=='issued'" decoration-danger="state=='revoked'" decoration-muted="state=='expired'"/>
+                <field name="is_valid" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Certificate Form View -->
+    <record id="view_certificate_form" model="ir.ui.view">
+        <field name="name">lms.certificate.form</field>
+        <field name="model">lms.certificate</field>
+        <field name="arch" type="xml">
+            <form string="Certificate">
+                <header>
+                    <button name="action_issue" type="object" string="Issue Certificate" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_revoke" type="object" string="Revoke" class="btn-warning" invisible="state != 'issued'" groups="cloud_lms.group_lms_manager"/>
+                    <button name="action_reissue" type="object" string="Re-issue" class="btn-primary" invisible="state != 'revoked'" groups="cloud_lms.group_lms_manager"/>
+                    <button name="action_download" type="object" string="Download PDF" class="btn-secondary" invisible="state not in ['issued', 'revoked']" icon="fa-download"/>
+                    <button name="action_send_email" type="object" string="Send via Email" class="btn-secondary" invisible="state != 'issued'" icon="fa-envelope"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_download" type="object" class="oe_stat_button" icon="fa-download" invisible="state not in ['issued', 'revoked']">
+                            <field name="download_count" widget="statinfo" string="Downloads"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-eye">
+                            <field name="view_count" widget="statinfo" string="Views"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Valid" bg_color="bg-success" invisible="not is_valid"/>
+                    <widget name="web_ribbon" title="Revoked" bg_color="bg-danger" invisible="state != 'revoked'"/>
+                    
+                    <div class="oe_title">
+                        <label for="certificate_number" string="Certificate Number"/>
+                        <h1>
+                            <field name="certificate_number" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="student_id" readonly="state != 'draft'"/>
+                            <field name="student_email"/>
+                            <field name="course_id" readonly="state != 'draft'"/>
+                            <field name="enrollment_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="template_id" readonly="state != 'draft'"/>
+                            <field name="issue_date"/>
+                            <field name="completion_date"/>
+                            <field name="expiry_date"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="final_score"/>
+                            <field name="total_hours"/>
+                        </group>
+                        <group>
+                            <field name="verification_code" readonly="1"/>
+                            <field name="verification_url" readonly="1" widget="url"/>
+                            <field name="is_valid"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="QR Code" invisible="not qr_code">
+                            <group>
+                                <field name="qr_code" widget="image" readonly="1"/>
+                            </group>
+                        </page>
+                        
+                        <page string="Revocation Details" invisible="state != 'revoked'">
+                            <group>
+                                <field name="revoked_date"/>
+                                <field name="revoked_reason"/>
+                            </group>
+                        </page>
+                    </notebook>
+
+                    <group>
+                        <field name="active" invisible="1"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Certificate Kanban View -->
+    <record id="view_certificate_kanban" model="ir.ui.view">
+        <field name="name">lms.certificate.kanban</field>
+        <field name="model">lms.certificate</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="certificate_number"/>
+                <field name="student_name"/>
+                <field name="course_name"/>
+                <field name="issue_date"/>
+                <field name="state"/>
+                <field name="is_valid"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="certificate_number"/>
+                                    </strong>
+                                </div>
+                                <span class="badge" t-attf-class="badge-#{record.state.raw_value == 'issued' ? 'success' : record.state.raw_value == 'revoked' ? 'danger' : 'secondary'}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="student_name"/>
+                                <br/>
+                                <field name="course_name"/>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span><i class="fa fa-calendar"/> <field name="issue_date"/></span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <span t-if="record.is_valid.raw_value" class="badge badge-success">Valid</span>
+                                    <span t-else="" class="badge badge-danger">Invalid</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Certificate Search View -->
+    <record id="view_certificate_search" model="ir.ui.view">
+        <field name="name">lms.certificate.search</field>
+        <field name="model">lms.certificate</field>
+        <field name="arch" type="xml">
+            <search string="Certificates">
+                <field name="certificate_number"/>
+                <field name="student_name"/>
+                <field name="course_name"/>
+                <field name="verification_code"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Issued" name="issued" domain="[('state', '=', 'issued')]"/>
+                <filter string="Valid" name="valid" domain="[('is_valid', '=', True)]"/>
+                <filter string="Revoked" name="revoked" domain="[('state', '=', 'revoked')]"/>
+                <filter string="Expired" name="expired" domain="[('state', '=', 'expired')]"/>
+                <separator/>
+                <filter string="This Month" name="this_month" domain="[('issue_date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Year" name="this_year" domain="[('issue_date', '&gt;=', (context_today().replace(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="Course" name="group_course" context="{'group_by': 'course_id'}"/>
+                    <filter string="Template" name="group_template" context="{'group_by': 'template_id'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Issue Date" name="group_issue_date" context="{'group_by': 'issue_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Certificate Action -->
+    <record id="action_certificate" model="ir.actions.act_window">
+        <field name="name">Certificates</field>
+        <field name="res_model">lms.certificate</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_issued': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No certificates yet
+            </p>
+            <p>
+                Certificates are automatically generated when students complete courses.
+            </p>
+        </field>
+    </record>
+
+    <!-- My Certificates Action (Student View) -->
+    <record id="action_my_certificates" model="ir.actions.act_window">
+        <field name="name">My Certificates</field>
+        <field name="res_model">lms.certificate</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('student_id', '=', uid)]</field>
+        <field name="context">{'search_default_issued': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                You haven't earned any certificates yet
+            </p>
+            <p>
+                Complete courses to earn certificates!
+            </p>
+        </field>
+    </record>
+
+</odoo>

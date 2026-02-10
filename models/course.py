@@ -215,12 +215,11 @@ class LmsCourse(models.Model):
         help='Students receive certificate upon completion'
     )
 
-    # TODO: Uncomment when lms.certificate.template model is created in Phase 9
-    # certificate_template_id = fields.Many2one(
-    #     'lms.certificate.template',
-    #     string='Certificate Template',
-    #     help='Template used for certificate generation'
-    # )
+    certificate_template_id = fields.Many2one(
+        'lms.certificate.template',
+        string='Certificate Template',
+        help='Template used for certificate generation'
+    )
 
     # ========== PREREQUISITES ==========
     prerequisite_ids = fields.Many2many(

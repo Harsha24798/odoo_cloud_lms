@@ -14,3 +14,5 @@ from . import question
 from . import question_option
 from . import quiz_attempt
 from . import quiz_answer
+from . import certificate_template
+from . import certificate
