@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cron job to auto-expire quiz attempts that exceed time limit -->
+    <record id="ir_cron_expire_quiz_attempts" model="ir.cron">
+        <field name="name">LMS: Auto-expire Quiz Attempts</field>
+        <field name="model_id" ref="model_lms_quiz_attempt"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_quiz_attempts()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+    </record>
+</odoo>

@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 
+import logging
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError, UserError
 from datetime import datetime, timedelta
+
+_logger = logging.getLogger(__name__)
 
 
 class LMSQuizAttempt(models.Model):
@@ -301,6 +304,47 @@ class LMSQuizAttempt(models.Model):
                 'grading_date': fields.Datetime.now()
             })
             attempt.message_post(body=_('Grading completed by %s') % self.env.user.name)
+    
+    @api.model
+    def _cron_expire_quiz_attempts(self):
+        """Scheduled action to auto-expire quiz attempts that exceed time limit"""
+        now = datetime.now()
+        expired_attempts = self.search([
+            ('state', '=', 'in_progress'),
+            ('time_limit_end', '!=', False),
+            ('time_limit_end', '<', now)
+        ])
+        
+        for attempt in expired_attempts:
+            try:
+                attempt.action_submit()
+                attempt.message_post(body=_('Quiz auto-submitted due to time expiration'))
+            except Exception as e:
+                # Log error but continue processing other attempts
+                _logger.warning(f"Failed to auto-expire quiz attempt {attempt.id}: {str(e)}")
+        
+        return len(expired_attempts)
+    
+    def action_review(self):
+        """Open attempt in review mode (read-only)"""
+        self.ensure_one()
+        
+        if not self.quiz_id.allow_review and self.student_id != self.env.user:
+            raise UserError(_('Review is not allowed for this quiz'))
+        
+        return {
+            'name': _('Review Quiz: %s') % self.quiz_id.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'lms.quiz.attempt',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+            'flags': {'mode': 'readonly'},
+            'context': {
+                'review_mode': True,
+                'show_correct_answers': self.quiz_id.show_correct_answers
+            }
+        }
     
     def name_get(self):
         result = []

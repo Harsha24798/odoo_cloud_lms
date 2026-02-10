@@ -34,11 +34,18 @@
                 <header>
                     <button name="action_submit" string="Submit Quiz" type="object" class="oe_highlight" 
                             invisible="state != 'in_progress'" groups="cloud_lms.group_lms_student"/>
+                    <button name="action_review" string="Review Answers" type="object" class="btn-secondary" 
+                            invisible="state != 'completed'" groups="cloud_lms.group_lms_student"/>
                     <button name="action_complete_grading" string="Complete Grading" type="object" class="oe_highlight" 
                             invisible="state != 'completed' or not requires_grading" groups="cloud_lms.group_lms_instructor"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,completed"/>
                 </header>
                 <sheet>
+                    <!-- Time Warning Alert -->
+                    <div class="alert alert-warning" role="alert" invisible="state != 'in_progress' or time_remaining > 10">
+                        <i class="fa fa-clock-o"/> <strong>Warning:</strong> Time is running out! You have <field name="time_remaining"/> minutes remaining.
+                    </div>
+                    
                     <!-- Quiz Header Info -->
                     <div class="oe_title">
                         <h1>

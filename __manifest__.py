@@ -40,6 +40,7 @@
         # Data files
         'data/sequence.xml',
         'data/enrollment_sequence.xml',
+        'data/cron_jobs.xml',
 
         # Views
         'views/course_view.xml',
